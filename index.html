@@ -222,7 +222,7 @@ button.primary:hover{background:#2B40A0}
     <div class="toolbar" role="toolbar" aria-label="필기 도구">
       <div class="tool-group"><button class="tool active" data-tool="pen" title="펜 (P)">펜</button><button class="tool" data-tool="marker" title="형광펜 (H)">형광펜</button><button class="tool" data-tool="eraser" title="지우개 (E)">지우개</button><button class="tool" data-tool="hand" title="이동 (V)">이동</button></div>
       <div class="tool-group colors" id="colors" aria-label="필기 색상"></div>
-      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="200" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="200" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="200" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="200" step="5"><output id="linePowerValue" for="linePower"></output></div><button type="button" id="resetPower">강도 초기화</button></section></div>
+      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="500" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="500" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="500" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="500" step="5"><output id="linePowerValue" for="linePower"></output></div><button type="button" id="resetPower">강도 초기화</button></section></div>
       <div class="tool-group history"><button id="undo" class="icon" title="실행 취소 (Ctrl+Z)"></button><button id="redo" class="icon" title="다시 실행 (Ctrl+Y)"></button></div>
       <button id="paperType" class="outline" title="용지 스타일 변경">격자 용지</button>
     </div>
@@ -282,11 +282,28 @@ function addInk(a,raw){
  if(a.snapped){if(distance(raw,a.hold)*scale<5)return;a.hold=raw;ps[1]={...raw,p:prev.p};return}
  if(distance(raw,prev)*scale<.32)return
  if(!s.smooth){ps.push(raw);return}
- const d=distance(raw,prev)*scale,k=stability/100
+ const boost=Math.max(0,(stability-200)/300)
+ if(boost){
+  // Average sideways deviations while leaving forward motion responsive.
+  const trail=a.trail??=[ps[0]]
+  trail.push(raw)
+  if(trail.length>9)trail.shift()
+  while(trail.length>3&&distance(trail[0],raw)*scale>16+22*boost)trail.shift()
+  const first=trail[0],len=distance(first,raw)
+  if(trail.length>=3&&len*scale>1.5){
+   const ux=(raw.x-first.x)/len,uy=(raw.y-first.y)/len
+   let sideways=0,peak=0
+   for(const q of trail){const off=(q.y-first.y)*ux-(q.x-first.x)*uy;sideways+=off;peak=Math.max(peak,Math.abs(off))}
+   const shift=sideways/trail.length*boost*Math.min(1,Math.max(0,(6-peak*scale)/3))
+   raw={...raw,x:raw.x-uy*shift,y:raw.y+ux*shift}
+  }
+ }
+ const d=distance(raw,prev)*scale,k=Math.min(stability/100,2)
  let gain=1-Math.sqrt(Math.min(1,k))*.91/(1+d*d/22)
  if(k>1)gain/=1+(k-1)/(1+d*d/44)
+ if(boost)gain=Math.max(1-5.5/d,gain/(1+boost*2.5/(1+d*d/84)))
  if(ps.length>1){const q=ps.at(-2),dot=(prev.x-q.x)*(raw.x-prev.x)+(prev.y-q.y)*(raw.y-prev.y)
- if(dot<0&&d>3.2)gain=Math.max(gain,.87)}
+ if(dot<0&&d>3.2+boost*2)gain=Math.max(gain,.87)}
  ps.push({x:prev.x+(raw.x-prev.x)*gain,y:prev.y+(raw.y-prev.y)*gain,p:s.fixed ? .5 : prev.p+(raw.p-prev.p)*Math.min(.72,.22+d*.065)})
 }
 function canStraighten(ps,z){
@@ -344,7 +361,7 @@ function syncPenPrefs(){
   $(k).value=v;$(k+'Value').textContent=v?v+'%':'꺼짐'
  }
 }
-function powerValue(v,def){return Number.isFinite(v)?Math.max(0,Math.min(200,v)):def}
+function powerValue(v,def){return Number.isFinite(v)?Math.max(0,Math.min(500,v)):def}
 function loadPens(){
  const p=data.penPrefs||{}
  pressureOn=p.pressure!==false;stability=powerValue(p.stability,45)
@@ -409,7 +426,7 @@ function snapshot(){return {pages:note().pages.map(p=>({...p,strokes:p.strokes.s
 function applySnapshot(s){let n=note();n.pages=s.pages;n.paperStyle=s.style;n.page=Math.max(0,n.pages.findIndex(p=>p.id===s.id));layout();viewTransform();syncHistory();updatePaperButton();save()}
 function pointerPoint(e){let v=local(e);return{x:(v.x-tx)/scale,y:(v.y-ty)/scale,p:e.pointerType==='pen'?(e.pressure||.5):.5}}
 function storeStroke(s){
- let found=new Map(),m=s.size*(s.sensitivity>1?1:.8)
+ let found=new Map(),m=s.smooth&&!s.fixed?s.points.reduce((v,p)=>Math.max(v,penWidth(s,p)/2),0):s.size/2
  for(let i=0;i<s.points.length;i++){
  let a=s.points[i],b=s.points[i+1]||a
  eachTile(Math.min(a.x,b.x)-m,Math.min(a.y,b.y)-m,Math.max(a.x,b.x)+m,Math.max(a.y,b.y)+m,(c,r,x,y,height,p)=>{
@@ -433,7 +450,7 @@ function eraseBetween(a,b){
  for(let s of p.strokes){
  if(eraseMode==='color'&&!eraseSet.has(inkGroup(s.color)))continue
  let radius=(eraseSize+s.size)/2,pts=s.points
- for(let i=0;i<pts.length;i++)if(segmentDistance(u,v,pts[i],pts[i+1]||pts[i])<=radius){ids.add(s.id??s);break}
+ for(let i=0;i<pts.length;i++)if(segmentDistance(u,v,pts[i],pts[i+1]||pts[i])<=(s.smooth&&!s.fixed?(eraseSize+Math.max(penWidth(s,pts[i]),penWidth(s,pts[i+1]||pts[i])))/2:radius)){ids.add(s.id??s);break}
  }
  })
  if(ids.size){for(let p of note().pages)p.strokes=p.strokes.filter(s=>!ids.has(s.id??s));active.changed=true;renderLater()}
@@ -444,7 +461,13 @@ function cleanLift(s,z){
  const ps=s.points,n=ps.length
  if(n<4||!s.smooth||z<=0)return
  const power=tipPower/100;if(!power)return
- const limit=Math.min(7,Math.max(3.5,s.size*z*.72))*power/z
+ let limit=Math.min(7,Math.max(3.5,s.size*z*.72))*power/z
+ if(power>2){
+  let arc=0
+  for(let t=1;t<n;t++)arc+=distance(ps[t-1],ps[t])
+  if(arc*z<7||distance(ps[0],ps.at(-1))<arc*.34)return
+  limit=Math.min(limit,arc*.29,18/z)
+ }
  if(distance(ps[0],ps[n-1])<limit*1.5)return
  let tail=0,j=n-1
  while(j>0){
@@ -456,8 +479,8 @@ function cleanLift(s,z){
  const base=ps[j];let i=j,lead=0
  while(i>0&&lead<limit*2.4){lead+=distance(ps[i],ps[i-1]);i--}
  const len=distance(ps[i],base)
- if(len<limit*1.65||len<lead*.93)return
- for(let k=i+1;k<j;k++)if(dseg(ps[k],ps[i],base)>limit*.16)return
+ if(len<limit*(power>2?1.2:1.65)||len<lead*(power>2 ? .90 : .93))return
+ for(let k=i+1;k<j;k++)if(dseg(ps[k],ps[i],base)>limit*(.16+.035*Math.max(0,power-2)))return
  const ux=(base.x-ps[i].x)/len,uy=(base.y-ps[i].y)/len
  let far=0,rate=0
  for(let k=j+1;k<n;k++){
@@ -472,7 +495,7 @@ function cleanLift(s,z){
   if(!s.fixed&&p.p>base.p)p.p=base.p+(p.p-base.p)*Math.pow(.35,power)
  }
 }
-function endPointer(e,cancelled){if(active?.id===e.pointerId){if(!cancelled&&active.stroke&&!active.snapped){let tip=pointerPoint(e),s=active.stroke;tip.p=s.points.at(-1).p;if(cleanTips&&s.smooth){if(active.input!=='pen'||e.pressure>0)addInk(active,tip);cleanLift(s,scale)}else addInk(active,tip)}finishActive();if(e.pointerType==='pen')lastPen=performance.now()}if(touches.delete(e.pointerId)){startGesture();if(!touches.size)save()}}
+function endPointer(e,cancelled){if(active?.id===e.pointerId){if(!cancelled&&active.stroke&&!active.snapped){let tip=pointerPoint(e),s=active.stroke;tip.p=s.points.at(-1).p;if(stability>200&&s.smooth&&s.points.length>1){const ps=s.points,b=ps.at(-1),a=ps[Math.max(0,ps.length-5)],d=distance(a,b);if(d*scale>.5){const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d,advance=Math.min(5.5/scale,(active.last.x-b.x)*ux+(active.last.y-b.y)*uy);if(advance*scale>.25)ps.push({x:b.x+advance*ux,y:b.y+advance*uy,p:b.p})}}if(cleanTips&&s.smooth){if(active.input!=='pen'||e.pressure>0)addInk(active,tip);cleanLift(s,scale)}else addInk(active,tip)}finishActive();if(e.pointerType==='pen')lastPen=performance.now()}if(touches.delete(e.pointerId)){startGesture();if(!touches.size)save()}}
 
 function renderLater(){if(!raf)raf=requestAnimationFrame(render)}
 
