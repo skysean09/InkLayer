@@ -204,7 +204,7 @@ button.primary:hover{background:#2B40A0}
 .stabRow,#widthBox .lineToggle{display:flex;gap:8px;align-items:center;min-height:42px;margin-top:6px}
 .stabRow label{white-space:nowrap}.stabRow input{flex:1;min-width:0;height:33px}.stabRow output{min-width:42px;text-align:right}
 #penPrefs input{accent-color:#4d71ff}.lineToggle input{width:18px;height:18px;margin:0}
-</style>
+#penPrefs .stabRow{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;gap:6px;margin:0;font-size:14px}#penPrefs .stabRow input{width:100%;margin:0;touch-action:pan-y}#penPrefs .stabRow output{font-size:13px;color:#4058bc;font-variant-numeric:tabular-nums}#penPrefs #resetPower{font-size:13px;color:#555668;width:100%;border-top:1px solid #e5e3f0;border-radius:0}#penPrefs .inkModes{margin-bottom:6px}</style>
 </head>
 <body><div id="menu" hidden><input id="title" placeholder="노트 제목" aria-label="노트 이름" value="새 노트" maxlength="80"></div><div id="nav"></div>
 <div class="app" id="app">
@@ -222,7 +222,7 @@ button.primary:hover{background:#2B40A0}
     <div class="toolbar" role="toolbar" aria-label="필기 도구">
       <div class="tool-group"><button class="tool active" data-tool="pen" title="펜 (P)">펜</button><button class="tool" data-tool="marker" title="형광펜 (H)">형광펜</button><button class="tool" data-tool="eraser" title="지우개 (E)">지우개</button><button class="tool" data-tool="hand" title="이동 (V)">이동</button></div>
       <div class="tool-group colors" id="colors" aria-label="필기 색상"></div>
-      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="100" step="5"><output id="stabValue"></output></div><label class="lineToggle"><input type="checkbox" id="cleanTips">획 끝 보정</label><label class="lineToggle"><input type="checkbox" id="holdLine">길게 눌러 직선 보정</label></section></div>
+      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="200" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="200" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="200" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="200" step="5"><output id="linePowerValue" for="linePower"></output></div><button type="button" id="resetPower">강도 초기화</button></section></div>
       <div class="tool-group history"><button id="undo" class="icon" title="실행 취소 (Ctrl+Z)"></button><button id="redo" class="icon" title="다시 실행 (Ctrl+Y)"></button></div>
       <button id="paperType" class="outline" title="용지 스타일 변경">격자 용지</button>
     </div>
@@ -271,18 +271,20 @@ function save(){if(loading)return;note().updated=Date.now();data.penOnly=penOnly
 async function saveNow(){try{if(!db)throw Error('저장소 없음');await dbPut();$('saveState').textContent='저장됨'}catch(e){$('saveState').textContent='저장 실패';toast('자동 저장에 실패했어. 백업을 내려받아 줘.')}}
 function refreshNoteList(){const list=$('noteList');list.replaceChildren();for(const n of data.notes){const row=document.createElement('div');row.className='note-item'+(n.id===data.current?' active':'');const open=document.createElement('button');const icon=document.createElement('span');icon.className='note-icon';icon.innerHTML=ico('book');const label=document.createElement('div');label.style.minWidth='0';const name=document.createElement('span');name.className='note-name';name.textContent=n.name;const meta=document.createElement('small');meta.textContent=n.pages.length+' 페이지';label.append(name,meta);open.append(icon,label);open.onclick=()=>{finishActive();data.current=n.id;switchPage();save();dismiss()};const del=document.createElement('button');del.className='delete-note';del.innerHTML=ico('trash');del.title='노트 삭제';del.onclick=()=>{if(!confirm('“'+n.name+'” 노트를 삭제할까?'))return;finishActive();data.notes=data.notes.filter(x=>x.id!==n.id);if(!data.notes.length)data.notes.push(newNote());if(data.current===n.id)data.current=data.notes[0].id;switchPage();save()};row.append(open,del);list.append(row)}}
 function refreshPageList(){const list=$('pageList');list.replaceChildren();note().pages.forEach((p,i)=>{const b=document.createElement('button');b.className='page-thumb'+(i===note().page?' active':'');b.setAttribute('aria-label',`${i+1} 페이지`);const c=document.createElement('canvas');c.width=90;c.height=Math.round(90*p.h/p.w);const label=document.createElement('span');label.textContent=i+1;b.append(c,label);list.append(b);drawPage(c.getContext('2d'),p,c.width,c.height,()=>{if(c.isConnected)drawPage(c.getContext('2d'),p,c.width,c.height)});b.onclick=()=>{goPage(i);dismiss()}});$('pageCounter').textContent=`${note().page+1} / ${note().pages.length}`;$('prev').disabled=note().page===0;$('next').disabled=note().page===note().pages.length-1;$('deletePage').disabled=note().pages.length<=1}
+let tipPower=100,pressurePower=100,linePower=100
 let cleanTips=true,pressureOn=true,stability=45,holdLine=true,holdTimer=0,inkFrame=0
 const liveInk=document.createElement('canvas'),liveCtx=liveInk.getContext('2d')
 liveInk.id='liveInk';liveInk.setAttribute('aria-hidden','true');paper.append(liveInk)
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
-function penWidth(s,p){return s.fixed?s.size:s.size*(.35+1.04*(p.p??.5))}
+function penWidth(s,p){return s.fixed?s.size:s.size*Math.max(.12,.87+1.04*((p.p??.5)-.5)*(s.sensitivity??1))}
 function addInk(a,raw){
  const s=a.stroke,ps=s.points,prev=ps.at(-1)
  if(a.snapped){if(distance(raw,a.hold)*scale<5)return;a.hold=raw;ps[1]={...raw,p:prev.p};return}
  if(distance(raw,prev)*scale<.32)return
  if(!s.smooth){ps.push(raw);return}
  const d=distance(raw,prev)*scale,k=stability/100
- let gain=1-Math.sqrt(k)*.91/(1+d*d/22)
+ let gain=1-Math.sqrt(Math.min(1,k))*.91/(1+d*d/22)
+ if(k>1)gain/=1+(k-1)/(1+d*d/44)
  if(ps.length>1){const q=ps.at(-2),dot=(prev.x-q.x)*(raw.x-prev.x)+(prev.y-q.y)*(raw.y-prev.y)
  if(dot<0&&d>3.2)gain=Math.max(gain,.87)}
  ps.push({x:prev.x+(raw.x-prev.x)*gain,y:prev.y+(raw.y-prev.y)*gain,p:s.fixed ? .5 : prev.p+(raw.p-prev.p)*Math.min(.72,.22+d*.065)})
@@ -290,7 +292,7 @@ function addInk(a,raw){
 function canStraighten(ps,z){
  let start=ps[0],end=ps.at(-1),len=distance(start,end)
  if(len*z<42||ps.length<3)return false
- let tol=Math.min(14/z,Math.max(3/z,len*.048)),total=0,anchor=start
+ let tol=Math.min(14/z,Math.max(3/z,len*.048))*linePower/100,total=0,anchor=start
  for(let i=1;i<ps.length;i++){if(dseg(ps[i],start,end)>tol)return false;if(distance(anchor,ps[i])*z>=6||i===ps.length-1){total+=distance(anchor,ps[i]);anchor=ps[i]}}
  return total<len*1.24
 }
@@ -336,17 +338,29 @@ function syncPenPrefs(){
  $('penPrefs').hidden=tool!=='pen'
  $('fixedInk').setAttribute('aria-pressed',String(!pressureOn))
  $('pressureInk').setAttribute('aria-pressed',String(pressureOn))
- $('stability').value=stability;$('stabValue').textContent=stability+'%'
- $('holdLine').checked=holdLine;$('cleanTips').checked=cleanTips
+ cleanTips=tipPower>0;holdLine=linePower>0
+ $('pressurePowerRow').hidden=!pressureOn
+ for(const [k,v] of Object.entries({stability,tipPower,pressurePower,linePower})){
+  $(k).value=v;$(k+'Value').textContent=v?v+'%':'꺼짐'
+ }
 }
-function loadPens(){let p=data.penPrefs||{};cleanTips=p.cleanTips!==false;pressureOn=p.pressure!==false;holdLine=p.hold!==false;stability=Number.isFinite(p.stability)?Math.min(100,Math.max(0,p.stability)):45;syncPenPrefs()}
-function savePens(){data.penPrefs={cleanTips,pressure:pressureOn,stability,hold:holdLine};syncPenPrefs();save()}
+function powerValue(v,def){return Number.isFinite(v)?Math.max(0,Math.min(200,v)):def}
+function loadPens(){
+ const p=data.penPrefs||{}
+ pressureOn=p.pressure!==false;stability=powerValue(p.stability,45)
+ tipPower=powerValue(p.tipPower,p.cleanTips===false?0:100)
+ pressurePower=powerValue(p.pressurePower,100)
+ linePower=powerValue(p.linePower,p.hold===false?0:100)
+ syncPenPrefs()
+}
+function savePens(){syncPenPrefs();data.penPrefs={cleanTips,pressure:pressureOn,stability,hold:holdLine,tipPower,pressurePower,linePower};save()}
 $('pressureInk').onclick=()=>{pressureOn=true;savePens()}
 $('fixedInk').onclick=()=>{pressureOn=false;savePens()}
 $('stability').oninput=e=>{stability=Number(e.target.value);savePens()}
-$('cleanTips').onchange=e=>{cleanTips=e.target.checked;savePens()}
-$('holdLine').onchange=e=>{holdLine=e.target.checked;savePens()}
-
+$('tipPower').oninput=e=>{tipPower=Number(e.target.value);savePens()}
+$('pressurePower').oninput=e=>{pressurePower=Number(e.target.value);savePens()}
+$('linePower').oninput=e=>{linePower=Number(e.target.value);savePens()}
+$('resetPower').onclick=()=>{stability=45;tipPower=pressurePower=linePower=100;savePens()}
 function drawStroke(c,s){if(s.smooth)return drawSmooth(c,s);let ps=s.points;if(!ps.length)return;c.save();c.globalAlpha=s.kind==='marker'?.33:1;c.fillStyle=s.color;c.strokeStyle=s.color;c.lineCap='round';c.lineJoin='round';let w=p=>s.kind==='marker'?s.size:s.size*(.35+.65*(p.p??.5)*1.6);if(ps.length===1){c.beginPath();c.arc(ps[0].x,ps[0].y,w(ps[0])/2,0,Math.PI*2);c.fill()}else if(s.kind==='marker'){c.lineWidth=s.size;c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)c.lineTo(ps[i].x,ps[i].y);c.stroke()}else{for(let i=1;i<ps.length;i++){c.lineWidth=(w(ps[i])+w(ps[i-1]))/2;c.beginPath();c.moveTo(ps[i-1].x,ps[i-1].y);c.lineTo(ps[i].x,ps[i].y);c.stroke()}}c.restore()}
 function getBackground(url,cb){if(!url)return null;if(!backgrounds.has(url)){let img=new Image();const item={img,ready:false,cbs:[]};backgrounds.set(url,item);img.onload=()=>{item.ready=true;item.cbs.splice(0).forEach(f=>f())};img.onerror=()=>{item.cbs=[]};img.src=url;}let item=backgrounds.get(url);if(!item.ready&&cb&&!item.cbs.includes(cb))item.cbs.push(cb);return item.ready?item.img:null}
 function drawPage(c,p,w,h,onload,ox=0,oy=0){c.save();c.setTransform(w/p.w,0,0,h/p.h,ox,oy);c.fillStyle='white';c.fillRect(0,0,p.w,p.h);if(p.background){let im=getBackground(p.background,onload);if(im)c.drawImage(im,0,0,p.w,p.h)}else if(p.style!=='blank'){c.strokeStyle='#e3e9f3';c.fillStyle='#dce4f0';c.lineWidth=.9;let spacing=24;c.beginPath();if(p.style==='dots'){for(let y=spacing;y<p.h;y+=spacing)for(let x=spacing;x<p.w;x+=spacing)c.rect(x,y,1.5,1.5);c.fill()}else{for(let y=spacing;y<p.h;y+=spacing){c.moveTo(0,y);c.lineTo(p.w,y)}if(p.style==='grid')for(let x=spacing;x<p.w;x+=spacing){c.moveTo(x,0);c.lineTo(x,p.h)}c.stroke()}}for(const s of p.strokes)drawStroke(c,s);c.restore()}
@@ -395,7 +409,7 @@ function snapshot(){return {pages:note().pages.map(p=>({...p,strokes:p.strokes.s
 function applySnapshot(s){let n=note();n.pages=s.pages;n.paperStyle=s.style;n.page=Math.max(0,n.pages.findIndex(p=>p.id===s.id));layout();viewTransform();syncHistory();updatePaperButton();save()}
 function pointerPoint(e){let v=local(e);return{x:(v.x-tx)/scale,y:(v.y-ty)/scale,p:e.pointerType==='pen'?(e.pressure||.5):.5}}
 function storeStroke(s){
- let found=new Map(),m=s.size*.8
+ let found=new Map(),m=s.size*(s.sensitivity>1?1:.8)
  for(let i=0;i<s.points.length;i++){
  let a=s.points[i],b=s.points[i+1]||a
  eachTile(Math.min(a.x,b.x)-m,Math.min(a.y,b.y)-m,Math.max(a.x,b.x)+m,Math.max(a.y,b.y)+m,(c,r,x,y,height,p)=>{
@@ -429,7 +443,8 @@ function finishActive(){if(!active)return;clearTimeout(holdTimer);let a=active;a
 function cleanLift(s,z){
  const ps=s.points,n=ps.length
  if(n<4||!s.smooth||z<=0)return
- const limit=Math.min(7,Math.max(3.5,s.size*z*.72))/z
+ const power=tipPower/100;if(!power)return
+ const limit=Math.min(7,Math.max(3.5,s.size*z*.72))*power/z
  if(distance(ps[0],ps[n-1])<limit*1.5)return
  let tail=0,j=n-1
  while(j>0){
@@ -452,9 +467,9 @@ function cleanLift(s,z){
   if(along<far-.4/z){ps.length=k;return}
   far=Math.max(far,along)
   // Suppress sideways motion progressively, without shortening a forward stroke.
-  const drift=side*(1-.88*Math.min(1,rate))
+  const drift=side*Math.pow(1-.88*Math.min(1,rate),power)
   p.x=base.x+ux*far-uy*drift;p.y=base.y+uy*far+ux*drift
-  if(!s.fixed&&p.p>base.p)p.p=base.p+(p.p-base.p)*.35
+  if(!s.fixed&&p.p>base.p)p.p=base.p+(p.p-base.p)*Math.pow(.35,power)
  }
 }
 function endPointer(e,cancelled){if(active?.id===e.pointerId){if(!cancelled&&active.stroke&&!active.snapped){let tip=pointerPoint(e),s=active.stroke;tip.p=s.points.at(-1).p;if(cleanTips&&s.smooth){if(active.input!=='pen'||e.pressure>0)addInk(active,tip);cleanLift(s,scale)}else addInk(active,tip)}finishActive();if(e.pointerType==='pen')lastPen=performance.now()}if(touches.delete(e.pointerId)){startGesture();if(!touches.size)save()}}
@@ -486,7 +501,7 @@ function segmentDistance(a,b,c,d){if(Math.max(a.x,b.x)>=Math.min(c.x,d.x)&&Math.
 
 
 function startGesture(){let pts=[...touches.values()];if(pts.length>=2){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;gesture={type:'pinch',dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),scale,anchorX:(x-tx)/scale,anchorY:(y-ty)/scale,swiped:true}}else if(pts.length){let p=pts[0];gesture={type:'pan',x:p.x,y:p.y,startX:p.x,startY:p.y,started:performance.now(),tx,ty,swiped:false}}else gesture=null}
-view.addEventListener('pointerdown',e=>{if(e.target.closest('.view-controls')||loading)return;if(e.button!==0&&e.pointerType!=='pen')return;let isPen=e.pointerType==='pen';if(isPen){lastPen=performance.now();touches.clear();gesture=null}if(e.pointerType==='touch'&&(active?.input==='pen'||performance.now()-lastPen<150))return;if(e.pointerType==='touch'||tool==='hand'||(e.pointerType==='mouse'&&penOnly)){if(active)return;e.preventDefault();view.setPointerCapture(e.pointerId);touches.set(e.pointerId,local(e));startGesture();return}if(!isPen&&!(e.pointerType==='mouse'&&!penOnly))return;if(active)finishActive();if(!paper.contains(e.target)||loading)return;e.preventDefault();view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;let p=pointerPoint(e);let erasing=tool==='eraser'||(isPen&&(e.button===5||e.buttons===32));active={id:e.pointerId,input:e.pointerType,page:page().id,before:snapshot(),last:p,changed:false,stroke:erasing?null:{id:uid(),kind:tool==='marker'?'marker':'pen',color,size:tool==='marker'?markerSize:size,smooth:tool==='pen',fixed:!pressureOn||!isPen,points:[p]}};if(erasing)eraseBetween(p,p);else previewInk()});
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.view-controls')||loading)return;if(e.button!==0&&e.pointerType!=='pen')return;let isPen=e.pointerType==='pen';if(isPen){lastPen=performance.now();touches.clear();gesture=null}if(e.pointerType==='touch'&&(active?.input==='pen'||performance.now()-lastPen<150))return;if(e.pointerType==='touch'||tool==='hand'||(e.pointerType==='mouse'&&penOnly)){if(active)return;e.preventDefault();view.setPointerCapture(e.pointerId);touches.set(e.pointerId,local(e));startGesture();return}if(!isPen&&!(e.pointerType==='mouse'&&!penOnly))return;if(active)finishActive();if(!paper.contains(e.target)||loading)return;e.preventDefault();view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;let p=pointerPoint(e);let erasing=tool==='eraser'||(isPen&&(e.button===5||e.buttons===32));active={id:e.pointerId,input:e.pointerType,page:page().id,before:snapshot(),last:p,changed:false,stroke:erasing?null:{id:uid(),kind:tool==='marker'?'marker':'pen',color,size:tool==='marker'?markerSize:size,smooth:tool==='pen',sensitivity:pressurePower/100,fixed:!pressureOn||!isPen||pressurePower===0,points:[p]}};if(erasing)eraseBetween(p,p);else previewInk()});
 view.addEventListener('pointermove',e=>{if(active?.id===e.pointerId){e.preventDefault();if(active.input==='pen')lastPen=performance.now();let es=e.getCoalescedEvents?.()||[];for(const ev of es.length?es:[e]){let p=pointerPoint(ev);if(active.stroke)addInk(active,p);else eraseBetween(active.last,p);active.last=p}if(active.stroke){armLine(active);previewInk()}return}if(!touches.has(e.pointerId))return;e.preventDefault();touches.set(e.pointerId,local(e));let pts=[...touches.values()];if(!gesture)startGesture();if(pts.length>=2&&gesture.type==='pinch'){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;scale=Math.max(Math.min(fit*.26,(view.clientHeight-32)/page().h),Math.min(fit*6,gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist));tx=x-gesture.anchorX*scale;ty=y-gesture.anchorY*scale;bound()}else if(pts.length===1&&gesture.type==='pan'){let p=pts[0];tx=gesture.tx+p.x-gesture.startX;ty=gesture.ty+p.y-gesture.startY;bound()}});
 
 view.addEventListener('pointerup',e=>endPointer(e,false));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>endPointer(e,true));view.addEventListener('contextmenu',e=>e.preventDefault());
