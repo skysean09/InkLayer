@@ -204,7 +204,7 @@ button.primary:hover{background:#2B40A0}
 .stabRow,#widthBox .lineToggle{display:flex;gap:8px;align-items:center;min-height:42px;margin-top:6px}
 .stabRow label{white-space:nowrap}.stabRow input{flex:1;min-width:0;height:33px}.stabRow output{min-width:42px;text-align:right}
 #penPrefs input{accent-color:#4d71ff}.lineToggle input{width:18px;height:18px;margin:0}
-#penPrefs .stabRow{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;gap:6px;margin:0;font-size:14px}#penPrefs .stabRow input{width:100%;margin:0;touch-action:pan-y}#penPrefs .stabRow output{font-size:13px;color:#4058bc;font-variant-numeric:tabular-nums}#penPrefs #resetPower{font-size:13px;color:#555668;width:100%;border-top:1px solid #e5e3f0;border-radius:0}#penPrefs .inkModes{margin-bottom:6px}</style>
+#penPrefs .stabRow{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;gap:6px;margin:0;font-size:14px}#penPrefs .stabRow input{width:100%;margin:0;touch-action:pan-y}#penPrefs .stabRow output{font-size:13px;color:#4058bc;font-variant-numeric:tabular-nums}#penPrefs #resetPower{font-size:13px;color:#555668;width:100%;border-top:1px solid #e5e3f0;border-radius:0}#penPrefs .inkModes{margin-bottom:6px}#widthBox{width:332px;overscroll-behavior:contain}#penPrefs .modeTabs{margin-bottom:12px}#penPrefs .modeTabs button{font-size:14px;color:#353541}#penPrefs .modeTabs [aria-pressed=true]{background:white;color:#2B40A0;font-weight:700;box-shadow:0 1px 4px #23232b20}#advancedPen summary{padding:12px 0;cursor:pointer;color:#353541}#straightHelp{font-size:13px;margin:0 0 8px;color:#575766}#originalInk{color:#2B40A0;width:100%;margin:0 0 8px;background:#eef2ff;font-size:14px}#advancedPen{border-top:1px solid #e5e3f0}#penPrefs #resetPower{margin-top:3px}</style>
 </head>
 <body><div id="menu" hidden><input id="title" placeholder="노트 제목" aria-label="노트 이름" value="새 노트" maxlength="80"></div><div id="nav"></div>
 <div class="app" id="app">
@@ -222,7 +222,7 @@ button.primary:hover{background:#2B40A0}
     <div class="toolbar" role="toolbar" aria-label="필기 도구">
       <div class="tool-group"><button class="tool active" data-tool="pen" title="펜 (P)">펜</button><button class="tool" data-tool="marker" title="형광펜 (H)">형광펜</button><button class="tool" data-tool="eraser" title="지우개 (E)">지우개</button><button class="tool" data-tool="hand" title="이동 (V)">이동</button></div>
       <div class="tool-group colors" id="colors" aria-label="필기 색상"></div>
-      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="500" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="500" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="500" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="500" step="5"><output id="linePowerValue" for="linePower"></output></div><button type="button" id="resetPower">강도 초기화</button></section></div>
+      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="segmented modeTabs" role="group" aria-label="필기 모드"><button id="mode_normal">일반</button><button id="mode_neat">정자</button><button id="mode_math">수학</button></div><button hidden id="originalInk">마지막 필기 보정 취소</button><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow"><label for="magnet">수평·수직</label><input id="magnet" type="range" min="0" max="100" step="5"><output id="magnetOut" for="magnet"></output></div><div class="stabRow"><label for="polish">획 다듬기</label><input id="polish" type="range" min="0" max="100" step="5"><output id="polishOut" for="polish"></output></div><div class="stabRow"><label for="korean">한글 형태</label><input id="korean" type="range" min="0" max="100" step="5"><output id="koreanOut" for="korean"></output></div><div class="stabRow"><label for="align">모눈 정렬</label><input id="align" type="range" min="0" max="100" step="5"><output id="alignOut" for="align"></output></div><p id="straightHelp">모눈 한 칸에 한 글자씩 쓰면 정렬돼요.</p><details id="advancedPen"><summary>펜 감도 및 세부 보정</summary><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="500" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="500" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="500" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="500" step="5"><output id="linePowerValue" for="linePower"></output></div></details><button type="button" id="resetPower">현재 모드 초기화</button></section></div>
       <div class="tool-group history"><button id="undo" class="icon" title="실행 취소 (Ctrl+Z)"></button><button id="redo" class="icon" title="다시 실행 (Ctrl+Y)"></button></div>
       <button id="paperType" class="outline" title="용지 스타일 변경">격자 용지</button>
     </div>
@@ -351,7 +351,172 @@ function drawSmooth(c,s){
  }
  c.stroke();c.restore()
 }
+// Pen-up geometry in document coordinates. Keep the original sample pressures.
+const presets={
+ normal:{magnet:35,polish:45,korean:0,align:0},
+ neat:{magnet:90,polish:78,korean:80,align:70,stability:240,tipPower:250,linePower:100},
+ math:{magnet:80,polish:22,korean:0,align:0,stability:120,tipPower:120,linePower:140}
+}
+let writing='normal',tune={...presets.normal},profiles={},glyph=null,glyphTimer=0,rawState=null
+const extraKeys=['magnet','polish','korean','align']
+function profileNow(){return {...tune,stability,tipPower,linePower}}
+function switchWriting(key){
+ commitGroup();profiles[writing]=profileNow();writing=key
+ const q=profiles[key]||presets[key];tune={...presets[key]}
+ for(const k of extraKeys)tune[k]=Math.min(100,powerValue(q[k],tune[k]))
+ stability=powerValue(q.stability,45);tipPower=powerValue(q.tipPower,100);linePower=powerValue(q.linePower,100)
+ savePens()
+}
+function syncWriting(){
+ for(let k of Object.keys(presets))$('mode_'+k).setAttribute('aria-pressed',String(k===writing))
+ for(let k of extraKeys){$(k).value=tune[k];$(k+'Out').textContent=tune[k]?tune[k]+'%':'꺼짐'}
+ $('straightHelp').hidden=writing!=='neat'&&!tune.align
+ syncOriginal()
+}
+function syncOriginal(){$('originalInk').hidden=!rawState||rawState.note!==note().id||rawState.head!==h().undo.at(-1)}
+for(let k of Object.keys(presets))$('mode_'+k).onclick=()=>switchWriting(k)
+for(let k of extraKeys)$(k).oninput=e=>{endGroup();tune[k]=+e.target.value;savePens()}
+function extent(ps){
+ let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
+ for(const p of ps){l=Math.min(l,p.x);r=Math.max(r,p.x);t=Math.min(t,p.y);b=Math.max(b,p.y)}
+ return {l,r,t,b,w:r-l,h:b-t,x:(l+r)/2,y:(b+t)/2}
+}
+function mixPoint(a,b,k){return {...a,x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k}}
+function ovalFit(ps,box,amt){
+ const {x,y,w,h}=box
+ if(ps.length<8||Math.min(w,h)<Math.max(w,h)*.49||distance(ps[0],ps.at(-1))>Math.min(w,h)*.36)return null
+ let radians=0,prev,err=0,angles=[]
+ for(let p of ps){
+  let u=2*(p.x-x)/w,v=2*(p.y-y)/h,r=Math.hypot(u,v)
+  if(r<.55||r>1.28)return null
+  err+=Math.abs(r-1)
+  let a=Math.atan2(v,u);angles.push(a)
+  if(prev!=null)radians+=Math.atan2(Math.sin(a-prev),Math.cos(a-prev))
+  prev=a
+ }
+ if(Math.abs(radians)<5.5||Math.abs(radians)>7.1||err/ps.length>.17)return null
+ let out=ps.map((p,i)=>mixPoint(p,{x:x+w*.5*Math.cos(angles[i]),y:y+h*.5*Math.sin(angles[i])},amt))
+ let joint=mixPoint(out[0],out.at(-1),.5)
+ out[0]=mixPoint(out[0],joint,amt);out[out.length-1]=mixPoint(out.at(-1),joint,amt)
+ return out
+}
+function correctStroke(s,z){
+ const ps=s.points,n=ps.length
+ if(!s.smooth||n<2)return s
+ const bounds=extent(ps),span=Math.max(bounds.w,bounds.h)
+ if(span*z<3)return s
+ const kr=tune.korean/100,polish=tune.polish/100,mag=tune.magnet/100
+ if(!kr&&!mag&&!polish)return s
+ const oval=kr&&ovalFit(ps,bounds,kr)
+ if(oval)return {...s,points:oval}
+ const cut=[0],tol=Math.max(.8/z,Math.min(2.4/z,span*.06))
+ function split(a,b,depth){
+  let best=tol,m=-1
+  if(depth<10)for(let i=a+1;i<b;i++){let d=dseg(ps[i],ps[a],ps[b]);if(d>best){best=d;m=i}}
+  if(m<0){cut.push(b);return}
+  split(a,m,depth+1);split(m,b,depth+1)
+ }
+ split(0,n-1,0)
+ const out=ps.slice(),dx=Array(n).fill(0),dy=Array(n).fill(0)
+ for(let j=1;j<cut.length;j++){
+  const a=cut[j-1],b=cut[j],p=ps[a],q=ps[b],len=distance(p,q)
+  if(!len)continue
+  const horiz=Math.abs(q.x-p.x)>=Math.abs(q.y-p.y),axis=horiz?'y':'x'
+  const angle=Math.asin(Math.min(1,Math.abs(q[axis]-p[axis])/len))*180/Math.PI
+  let arc=0,dev=0
+  for(let i=a+1;i<=b;i++){arc+=distance(ps[i-1],ps[i]);dev=Math.max(dev,dseg(ps[i],p,q))}
+  const straight=arc<1.22*len&&dev<len*.105
+  if(writing==='math'&&angle>=7)continue
+  const eligible=straight&&len*z>=4&&(cut.length===2||kr>0&&len>=span*.17)
+  const limit=writing==='math'?7:12
+  const strength=eligible?Math.max(mag,kr*.92)*Math.max(0,Math.min(1,(limit-angle)/(limit-4))):0
+  let run=0
+  for(let i=a;i<=b;i++){
+   if(i>a)run+=distance(ps[i-1],ps[i])
+   const u=run/arc
+   if(i>a&&i<b){
+    const soft={x:(ps[i-1].x+ps[i+1].x)/2,y:(ps[i-1].y+ps[i+1].y)/2}
+    out[i]=mixPoint(ps[i],soft,polish*.48)
+    if(straight)out[i]=mixPoint(out[i],mixPoint(p,q,u),Math.max(strength,polish*.55))
+   }
+   const delta=(q[axis]-p[axis])*(.5-u)*strength
+   if(strength)(horiz?dy:dx)[i]=delta
+  }
+ }
+ const corrected=out.map((p,i)=>({...p,x:p.x+dx[i],y:p.y+dy[i]}))
+ if(kr&&cut.length>=5&&distance(ps[0],ps.at(-1))<span*.15){
+  let joint=mixPoint(corrected[0],corrected.at(-1),.5)
+  for(const i of [0,n-1])corrected[i]=mixPoint(corrected[i],joint,kr)
+ }
+ return {...s,points:corrected}
+}
+function balancePair(a,b,k){
+ let A=extent(a.points),B=extent(b.points)
+ if(A.x>B.x)return balancePair(b,a,k)
+ const ends=s=>[s.points[0],s.points.at(-1)].sort((p,q)=>p.y-q.y)
+ const [u,p]=ends(a),[v,q]=ends(b)
+ if(p.x>=u.x-1||q.x<=v.x+1||Math.min(A.h,B.h)<3||Math.abs(A.h-B.h)>3||distance(u,v)>3||q.x-p.x<4)return
+ const mid=(u.x+v.x)/2,base=(p.y+q.y)/2
+ for(const [s,hi,lo,sign] of [[a,u,p,-1],[b,v,q,1]]){
+  s.points=s.points.map(pt=>{let t=Math.max(0,Math.min(1,(pt.y-hi.y)/(lo.y-hi.y)))
+   return mixPoint(pt,{x:pt.x+(mid+sign*(q.x-p.x)/2-lo.x)*t,y:pt.y+(base-lo.y)*t},k*.65)})
+ }
+}
+function endGroup(){clearTimeout(glyphTimer);glyph=null}
+function commitGroup(){
+ const g=glyph;endGroup()
+ if(!g||active||g.note!==note().id||g.ids.length<2)return
+ const p=note().pages.find(v=>v.id===g.page)
+ if(!p||p.background||p.style!=='grid'||rawState?.head!==h().undo.at(-1))return
+ if(g.ids.length>14)return
+ const group=p.strokes.filter(s=>g.ids.includes(s.id)).map(s=>({...s}))
+ if(group.length!==g.ids.length)return
+ const box=extent(group.flatMap(s=>s.points))
+ if(box.w<6||box.h<7||box.w>23||box.h>23)return
+ if(group.some(a=>group.some(b=>{if(a===b)return false;const A=extent(a.points),B=extent(b.points);return A.h>10&&B.h>10&&A.w>=6&&B.w>=6&&B.l-A.r>2})))return
+ if(tune.korean)for(let i=1;i<group.length;i++)balancePair(group[i-1],group[i],tune.korean/100)
+ const t=tune.align/100,ratio=1+t*(Math.max(.84,Math.min(1.18,17/Math.max(box.w,box.h)))-1)
+ let x=box.x+(g.cx-box.x)*t,y=box.y+(g.cy-box.y)*t
+ for(let s of group)s.points=s.points.map(q=>({...q,x:x+(q.x-box.x)*ratio,y:y+(q.y-box.y)*ratio}))
+ const after=extent(group.flatMap(s=>s.points))
+ if(Math.abs(after.x-g.cx)+after.w/2>12||Math.abs(after.y-g.cy)+after.h/2>12)return
+ const byId=new Map(group.map(s=>[s.id,s]))
+ p.strokes=p.strokes.map(s=>byId.get(s.id)||s)
+ renderLater();save()
+}
+function queueGlyph(s){
+ clearTimeout(glyphTimer)
+ const p=page()
+ if(!s.smooth||(!tune.align&&!tune.korean)||p.style!=='grid'||p.background)return endGroup()
+ if(note().pages.some(v=>v!==p&&v.strokes.at(-1)?.id===s.id))return endGroup();const localStroke=p.strokes.at(-1)
+ if(localStroke?.id!==s.id)return endGroup()
+ const box=extent(localStroke.points),cx=Math.floor(box.x/24)*24+12,cy=Math.floor(box.y/24)*24+12
+ if(cx<12||cy<12||cx+12>p.w||cy+12>p.h||Math.abs(box.x-cx)+box.w/2>12||Math.abs(box.y-cy)+box.h/2>12)return endGroup()
+ if(!glyph||glyph.note!==note().id||glyph.page!==p.id||glyph.cx!==cx||glyph.cy!==cy||glyph.color!==s.color){
+  if(glyph)commitGroup()
+  glyph={note:note().id,page:p.id,cx,cy,color:s.color,ids:[],before:rawState?.head,raw:[]}
+ }
+ glyph.ids.push(s.id);glyph.raw.push(rawState.raw[0])
+ rawState={...rawState,before:glyph.before,raw:glyph.raw.slice()}
+ glyphTimer=setTimeout(commitGroup,680)
+}
+
+function startGroupInput(p,erasing){
+ if(!glyph)return
+ const g=glyph,b=note().pages.find(v=>v.id===g.page)
+ if(!b||erasing||tool!=='pen'||g.color!==color||Math.abs(p.x-b.col*W-g.cx)>12||Math.abs(p.y-topOf(b.row)-g.cy)>12)commitGroup()
+ else clearTimeout(glyphTimer)
+}
+$('originalInk').onclick=()=>{
+ const a=rawState
+ if(!a||a.note!==note().id||a.head!==h().undo.at(-1))return
+ endGroup();const before=snapshot();rawState=null
+ applySnapshot({...a.before,pages:a.before.pages.map(p=>({...p,strokes:p.strokes.slice()}))})
+ for(const s of a.raw)storeStroke(s)
+ record(before);renderLater();$('widthBox').hidden=true
+}
 function syncPenPrefs(){
+ syncWriting()
  $('penPrefs').hidden=tool!=='pen'
  $('fixedInk').setAttribute('aria-pressed',String(!pressureOn))
  $('pressureInk').setAttribute('aria-pressed',String(pressureOn))
@@ -363,21 +528,21 @@ function syncPenPrefs(){
 }
 function powerValue(v,def){return Number.isFinite(v)?Math.max(0,Math.min(500,v)):def}
 function loadPens(){
- const p=data.penPrefs||{}
+ const p=data.penPrefs||{};writing=Object.hasOwn(presets,p.writing)?p.writing:"normal";profiles=p.profiles||{};tune={...presets[writing]};for(let k of extraKeys)tune[k]=Math.min(100,powerValue(p.tune?.[k],tune[k]))
  pressureOn=p.pressure!==false;stability=powerValue(p.stability,45)
  tipPower=powerValue(p.tipPower,p.cleanTips===false?0:100)
  pressurePower=powerValue(p.pressurePower,100)
  linePower=powerValue(p.linePower,p.hold===false?0:100)
  syncPenPrefs()
 }
-function savePens(){syncPenPrefs();data.penPrefs={cleanTips,pressure:pressureOn,stability,hold:holdLine,tipPower,pressurePower,linePower};save()}
+function savePens(){syncPenPrefs();data.penPrefs={writing,profiles,tune:{...tune},cleanTips,pressure:pressureOn,stability,hold:holdLine,tipPower,pressurePower,linePower};save()}
 $('pressureInk').onclick=()=>{pressureOn=true;savePens()}
 $('fixedInk').onclick=()=>{pressureOn=false;savePens()}
 $('stability').oninput=e=>{stability=Number(e.target.value);savePens()}
 $('tipPower').oninput=e=>{tipPower=Number(e.target.value);savePens()}
 $('pressurePower').oninput=e=>{pressurePower=Number(e.target.value);savePens()}
 $('linePower').oninput=e=>{linePower=Number(e.target.value);savePens()}
-$('resetPower').onclick=()=>{stability=45;tipPower=pressurePower=linePower=100;savePens()}
+$('resetPower').onclick=()=>{endGroup();tune={...presets[writing]};stability=tune.stability??45;tipPower=tune.tipPower??100;linePower=tune.linePower??100;pressurePower=100;savePens()}
 function drawStroke(c,s){if(s.smooth)return drawSmooth(c,s);let ps=s.points;if(!ps.length)return;c.save();c.globalAlpha=s.kind==='marker'?.33:1;c.fillStyle=s.color;c.strokeStyle=s.color;c.lineCap='round';c.lineJoin='round';let w=p=>s.kind==='marker'?s.size:s.size*(.35+.65*(p.p??.5)*1.6);if(ps.length===1){c.beginPath();c.arc(ps[0].x,ps[0].y,w(ps[0])/2,0,Math.PI*2);c.fill()}else if(s.kind==='marker'){c.lineWidth=s.size;c.beginPath();c.moveTo(ps[0].x,ps[0].y);for(let i=1;i<ps.length;i++)c.lineTo(ps[i].x,ps[i].y);c.stroke()}else{for(let i=1;i<ps.length;i++){c.lineWidth=(w(ps[i])+w(ps[i-1]))/2;c.beginPath();c.moveTo(ps[i-1].x,ps[i-1].y);c.lineTo(ps[i].x,ps[i].y);c.stroke()}}c.restore()}
 function getBackground(url,cb){if(!url)return null;if(!backgrounds.has(url)){let img=new Image();const item={img,ready:false,cbs:[]};backgrounds.set(url,item);img.onload=()=>{item.ready=true;item.cbs.splice(0).forEach(f=>f())};img.onerror=()=>{item.cbs=[]};img.src=url;}let item=backgrounds.get(url);if(!item.ready&&cb&&!item.cbs.includes(cb))item.cbs.push(cb);return item.ready?item.img:null}
 function drawPage(c,p,w,h,onload,ox=0,oy=0){c.save();c.setTransform(w/p.w,0,0,h/p.h,ox,oy);c.fillStyle='white';c.fillRect(0,0,p.w,p.h);if(p.background){let im=getBackground(p.background,onload);if(im)c.drawImage(im,0,0,p.w,p.h)}else if(p.style!=='blank'){c.strokeStyle='#e3e9f3';c.fillStyle='#dce4f0';c.lineWidth=.9;let spacing=24;c.beginPath();if(p.style==='dots'){for(let y=spacing;y<p.h;y+=spacing)for(let x=spacing;x<p.w;x+=spacing)c.rect(x,y,1.5,1.5);c.fill()}else{for(let y=spacing;y<p.h;y+=spacing){c.moveTo(0,y);c.lineTo(p.w,y)}if(p.style==='grid')for(let x=spacing;x<p.w;x+=spacing){c.moveTo(x,0);c.lineTo(x,p.h)}c.stroke()}}for(const s of p.strokes)drawStroke(c,s);c.restore()}
@@ -420,10 +585,10 @@ function viewTransform(){
 function fitView(whole=false){let p=page();fit=Math.max(.05,Math.min((view.clientWidth-(innerWidth<630?24:88))/W,1.16));scale=whole===true?Math.max(.05,Math.min(fit,(view.clientHeight-32)/p.h)):fit;tx=(view.clientWidth-W*scale)/2-p.col*W*scale;ty=Math.max(14,(view.clientHeight-p.h*scale)/2)-topOf(p.row)*scale;viewTransform()}
 function bound(){if(!Number.isFinite(tx+ty+scale)||scale<=0)return fitView();viewTransform()}
 function sizeCanvas(){ratio=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(view.clientWidth*ratio);canvas.height=Math.round(view.clientHeight*ratio);liveInk.width=canvas.width;liveInk.height=canvas.height;renderLater()}
-function switchPage(){layout();document.title=note().name||'노트';$('title').value=note().name;sizeCanvas();fitView();refreshNoteList();refreshPageList();syncHistory();updatePaperButton()}
+function switchPage(){endGroup();rawState=null;layout();document.title=note().name||'노트';$('title').value=note().name;sizeCanvas();fitView();refreshNoteList();refreshPageList();syncHistory();updatePaperButton()}
 function goPage(i){if(i<0||i>=note().pages.length)return;finishActive();note().page=i;switchPage();save()}
 function snapshot(){return {pages:note().pages.map(p=>({...p,strokes:p.strokes.slice()})),id:page().id,style:note().paperStyle}}
-function applySnapshot(s){let n=note();n.pages=s.pages;n.paperStyle=s.style;n.page=Math.max(0,n.pages.findIndex(p=>p.id===s.id));layout();viewTransform();syncHistory();updatePaperButton();save()}
+function applySnapshot(s){endGroup();rawState=null;let n=note();n.pages=s.pages;n.paperStyle=s.style;n.page=Math.max(0,n.pages.findIndex(p=>p.id===s.id));layout();viewTransform();syncHistory();updatePaperButton();save()}
 function pointerPoint(e){let v=local(e);return{x:(v.x-tx)/scale,y:(v.y-ty)/scale,p:e.pointerType==='pen'?(e.pressure||.5):.5}}
 function storeStroke(s){
  let found=new Map(),m=s.smooth&&!s.fixed?s.points.reduce((v,p)=>Math.max(v,penWidth(s,p)/2),0):s.size/2
@@ -455,7 +620,13 @@ function eraseBetween(a,b){
  })
  if(ids.size){for(let p of note().pages)p.strokes=p.strokes.filter(s=>!ids.has(s.id??s));active.changed=true;renderLater()}
 }
-function finishActive(){if(!active)return;clearTimeout(holdTimer);let a=active;active=null;if(a.stroke?.points.length){storeStroke(a.stroke);record(a.before)}else if(a.changed)record(a.before);renderLater()}
+function finishActive(){if(!active)return;clearTimeout(holdTimer);let a=active;active=null;if(a.stroke?.points.length){const raw=a.preLift||a.stroke
+ const result=a.snapped?a.stroke:correctStroke(a.stroke,scale)
+ storeStroke(result);record(a.before)
+ if(result.smooth&&!a.snapped){
+ rawState={note:note().id,head:a.before,before:a.before,raw:[raw]}
+ queueGlyph(result);syncOriginal()
+ }else{endGroup();rawState=null;syncOriginal()}}else if(a.changed)record(a.before);renderLater()}
 // Work in screen distances so the lift filter stays local at any zoom.
 function cleanLift(s,z){
  const ps=s.points,n=ps.length
@@ -495,14 +666,14 @@ function cleanLift(s,z){
   if(!s.fixed&&p.p>base.p)p.p=base.p+(p.p-base.p)*Math.pow(.35,power)
  }
 }
-function endPointer(e,cancelled){if(active?.id===e.pointerId){if(!cancelled&&active.stroke&&!active.snapped){let tip=pointerPoint(e),s=active.stroke;tip.p=s.points.at(-1).p;if(stability>200&&s.smooth&&s.points.length>1){const ps=s.points,b=ps.at(-1),a=ps[Math.max(0,ps.length-5)],d=distance(a,b);if(d*scale>.5){const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d,advance=Math.min(5.5/scale,(active.last.x-b.x)*ux+(active.last.y-b.y)*uy);if(advance*scale>.25)ps.push({x:b.x+advance*ux,y:b.y+advance*uy,p:b.p})}}if(cleanTips&&s.smooth){if(active.input!=='pen'||e.pressure>0)addInk(active,tip);cleanLift(s,scale)}else addInk(active,tip)}finishActive();if(e.pointerType==='pen')lastPen=performance.now()}if(touches.delete(e.pointerId)){startGesture();if(!touches.size)save()}}
+function endPointer(e,cancelled){if(active?.id===e.pointerId){if(!cancelled&&active.stroke&&!active.snapped){let tip=pointerPoint(e),s=active.stroke;tip.p=s.points.at(-1).p;if(stability>200&&s.smooth&&s.points.length>1){const ps=s.points,b=ps.at(-1),a=ps[Math.max(0,ps.length-5)],d=distance(a,b);if(d*scale>.5){const ux=(b.x-a.x)/d,uy=(b.y-a.y)/d,advance=Math.min(5.5/scale,(active.last.x-b.x)*ux+(active.last.y-b.y)*uy);if(advance*scale>.25)ps.push({x:b.x+advance*ux,y:b.y+advance*uy,p:b.p})}}if(s.smooth)active.preLift={...s,points:s.points.map(p=>({...p}))};if(cleanTips&&s.smooth){if(active.input!=='pen'||e.pressure>0)addInk(active,tip);cleanLift(s,scale)}else addInk(active,tip)}finishActive();if(e.pointerType==='pen')lastPen=performance.now()}if(touches.delete(e.pointerId)){startGesture();if(!touches.size)save()}}
 
 function renderLater(){if(!raf)raf=requestAnimationFrame(render)}
 
 
 
 function zoomAt(v,x=view.clientWidth/2,y=view.clientHeight/2){let ns=Math.min(fit*6,Math.max(Math.min(fit*.26,(view.clientHeight-32)/page().h),v));tx=x-(x-tx)*ns/scale;ty=y-(y-ty)*ns/scale;scale=ns;bound()}
-function syncHistory(){let a=h();$('undo').disabled=!a.undo.length;$('redo').disabled=!a.redo.length}
+function syncHistory(){syncOriginal();let a=h();$('undo').disabled=!a.undo.length;$('redo').disabled=!a.redo.length}
 function updatePaperButton(){let p=page();$('paperType').textContent=p.background?'원본 문서':({blank:'무지 용지',grid:'격자 용지',lined:'줄 용지',dots:'도트 용지'}[p.style]);$('paperType').disabled=!!p.background}
 
 
@@ -515,7 +686,7 @@ function colorButton(v,i,cb,selected){const b=document.createElement('button');b
 function syncColors(){const box=$('colors');box.replaceChildren();PALETTE.forEach((v,i)=>box.append(colorButton(v,i,()=>{color=v;if(tool==='eraser'||tool==='hand')selectTool('pen');syncColors()},color===v)));const erase=$('eraseColors');erase.replaceChildren();PALETTE.forEach((v,i)=>erase.append(colorButton(v,i,()=>{if(eraseSet.has(v))eraseSet.delete(v);else eraseSet.add(v);syncEraser()},eraseSet.has(v))));paletteState()}
 function syncEraser(){let sel=eraseMode==='color';$('allMode').classList.toggle('active',!sel);$('colorMode').classList.toggle('active',sel);$('eraseChoices').hidden=!sel;$('eraserDescription').textContent=sel?'선택한 색상의 획만 지워요':'획 단위로 지우기';$('clearColor').textContent=sel?'현재 페이지에서 선택 색상 모두 지우기':'현재 페이지의 모든 필기 지우기';syncColors()}
 function syncSize(){let control=$('size');let val=tool==='eraser'?eraseSize:tool==='marker'?markerSize:size;control.max=tool==='eraser'?100:tool==='marker'?50:20;control.value=val;$('sizeValue').textContent=val}
-function selectTool(t){finishActive();const same=tool===t;tool=t;syncPenPrefs();$('widthBox').hidden=!(same&&t==='pen'&&$('widthBox').hidden);document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',b.dataset.tool===t)});$('eraserPanel').hidden=t!=='eraser'||(same&&!$('eraserPanel').hidden);canvas.style.cursor=t==='hand'?'grab':t==='eraser'?'cell':'crosshair';syncSize();syncEraser()}
+function selectTool(t){finishActive();commitGroup();const same=tool===t;tool=t;syncPenPrefs();$('widthBox').hidden=!(same&&t==='pen'&&$('widthBox').hidden);document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',b.dataset.tool===t)});$('eraserPanel').hidden=t!=='eraser'||(same&&!$('eraserPanel').hidden);canvas.style.cursor=t==='hand'?'grab':t==='eraser'?'cell':'crosshair';syncSize();syncEraser()}
 
 function local(e){let r=view.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function dseg(p,a,b){let dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
@@ -524,7 +695,7 @@ function segmentDistance(a,b,c,d){if(Math.max(a.x,b.x)>=Math.min(c.x,d.x)&&Math.
 
 
 function startGesture(){let pts=[...touches.values()];if(pts.length>=2){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;gesture={type:'pinch',dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),scale,anchorX:(x-tx)/scale,anchorY:(y-ty)/scale,swiped:true}}else if(pts.length){let p=pts[0];gesture={type:'pan',x:p.x,y:p.y,startX:p.x,startY:p.y,started:performance.now(),tx,ty,swiped:false}}else gesture=null}
-view.addEventListener('pointerdown',e=>{if(e.target.closest('.view-controls')||loading)return;if(e.button!==0&&e.pointerType!=='pen')return;let isPen=e.pointerType==='pen';if(isPen){lastPen=performance.now();touches.clear();gesture=null}if(e.pointerType==='touch'&&(active?.input==='pen'||performance.now()-lastPen<150))return;if(e.pointerType==='touch'||tool==='hand'||(e.pointerType==='mouse'&&penOnly)){if(active)return;e.preventDefault();view.setPointerCapture(e.pointerId);touches.set(e.pointerId,local(e));startGesture();return}if(!isPen&&!(e.pointerType==='mouse'&&!penOnly))return;if(active)finishActive();if(!paper.contains(e.target)||loading)return;e.preventDefault();view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;let p=pointerPoint(e);let erasing=tool==='eraser'||(isPen&&(e.button===5||e.buttons===32));active={id:e.pointerId,input:e.pointerType,page:page().id,before:snapshot(),last:p,changed:false,stroke:erasing?null:{id:uid(),kind:tool==='marker'?'marker':'pen',color,size:tool==='marker'?markerSize:size,smooth:tool==='pen',sensitivity:pressurePower/100,fixed:!pressureOn||!isPen||pressurePower===0,points:[p]}};if(erasing)eraseBetween(p,p);else previewInk()});
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.view-controls')||loading)return;if(e.pointerType==='touch'&&!active)commitGroup();if(e.button!==0&&e.pointerType!=='pen')return;let isPen=e.pointerType==='pen';if(isPen){lastPen=performance.now();touches.clear();gesture=null}if(e.pointerType==='touch'&&(active?.input==='pen'||performance.now()-lastPen<150))return;if(e.pointerType==='touch'||tool==='hand'||(e.pointerType==='mouse'&&penOnly)){if(active)return;e.preventDefault();view.setPointerCapture(e.pointerId);touches.set(e.pointerId,local(e));startGesture();return}if(!isPen&&!(e.pointerType==='mouse'&&!penOnly))return;if(active)finishActive();if(!paper.contains(e.target)||loading)return;e.preventDefault();view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;let p=pointerPoint(e);let erasing=tool==='eraser'||(isPen&&(e.button===5||e.buttons===32));startGroupInput(p,erasing);active={id:e.pointerId,input:e.pointerType,page:page().id,before:snapshot(),last:p,changed:false,stroke:erasing?null:{id:uid(),kind:tool==='marker'?'marker':'pen',color,size:tool==='marker'?markerSize:size,smooth:tool==='pen',sensitivity:pressurePower/100,fixed:!pressureOn||!isPen||pressurePower===0,points:[p]}};if(erasing)eraseBetween(p,p);else previewInk()});
 view.addEventListener('pointermove',e=>{if(active?.id===e.pointerId){e.preventDefault();if(active.input==='pen')lastPen=performance.now();let es=e.getCoalescedEvents?.()||[];for(const ev of es.length?es:[e]){let p=pointerPoint(ev);if(active.stroke)addInk(active,p);else eraseBetween(active.last,p);active.last=p}if(active.stroke){armLine(active);previewInk()}return}if(!touches.has(e.pointerId))return;e.preventDefault();touches.set(e.pointerId,local(e));let pts=[...touches.values()];if(!gesture)startGesture();if(pts.length>=2&&gesture.type==='pinch'){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;scale=Math.max(Math.min(fit*.26,(view.clientHeight-32)/page().h),Math.min(fit*6,gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist));tx=x-gesture.anchorX*scale;ty=y-gesture.anchorY*scale;bound()}else if(pts.length===1&&gesture.type==='pan'){let p=pts[0];tx=gesture.tx+p.x-gesture.startX;ty=gesture.ty+p.y-gesture.startY;bound()}});
 
 view.addEventListener('pointerup',e=>endPointer(e,false));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>endPointer(e,true));view.addEventListener('contextmenu',e=>e.preventDefault());
@@ -544,7 +715,7 @@ $('import').onclick=()=>$('file').click();$('file').onchange=async e=>{let f=e.t
 $('backup').onclick=()=>{finishActive();download(new Blob([JSON.stringify(data)],{type:'application/json'}),'notes-backup.json');toast('백업 파일을 내려받았어.')};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());if(!validBackup(d))throw Error('invalid');if(!confirm('백업을 불러와 현재 노트를 교체할까?'))return;finishActive();data=normalizeBackup(d);penOnly=data.penOnly!==false;loadPens();hist.clear();switchPage();setInput();save();toast('백업을 불러왔어.')}catch(err){toast('올바른 노트 백업 파일이 아니야.')}};
 $('export').onclick=()=>$('exportDialog').showModal();$('closeExport').onclick=()=>$('exportDialog').close();$('downloadPng').onclick=async()=>{finishActive();let c=await exportCanvas(page());c.toBlob(b=>b&&download(b,`${note().name}-${note().page+1}.png`));$('exportDialog').close()};$('printPdf').onclick=async()=>{finishActive();$('exportDialog').close();let area=$('printArea');area.replaceChildren();for(let p of note().pages){let c=await exportCanvas(p),im=new Image();im.src=c.toDataURL('image/png');area.append(im);await im.decode().catch(()=>{})}window.print()};window.addEventListener('afterprint',()=>$('printArea').replaceChildren());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('widthBox').hidden=true;if(e.target.matches('input,textarea')||e.target.isContentEditable)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}else if(!e.ctrlKey&&!e.metaKey){let map={p:'pen',h:'marker',e:'eraser',v:'hand'};if(map[e.key.toLowerCase()])selectTool(map[e.key.toLowerCase()]);if(e.key==='Escape')$('eraserPanel').hidden=true}});
-document.addEventListener('pointerdown',e=>{if(!$('eraserPanel').hidden&&!e.target.closest('#eraserPanel,[data-tool=eraser]'))$('eraserPanel').hidden=true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!loading){clearTimeout(saveTimer);saveNow()}});
+document.addEventListener('pointerdown',e=>{if(!$('eraserPanel').hidden&&!e.target.closest('#eraserPanel,[data-tool=eraser]'))$('eraserPanel').hidden=true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!loading){if(!active)commitGroup();clearTimeout(saveTimer);saveNow()}});
 async function init(){try{db=await openDB();let saved=await dbGet();if(validBackup(saved)){data=saved;if(!data.notes.some(n=>n.id===data.current))data.current=data.notes[0].id;for(let n of data.notes)n.page=Math.max(0,Math.min(n.pages.length-1,Number(n.page)||0))}}catch(e){console.error(e);toast('브라우저가 저장을 제한하고 있어. 백업 기능을 사용해 줘.')}penOnly=data.penOnly!==false;loadPens();loading=false;syncColors();syncEraser();setInput();switchPage()}
 /* Phosphor Icons
 MIT License
