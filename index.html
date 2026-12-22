@@ -266,7 +266,7 @@ button.primary:hover{background:#2B40A0}
     <div class="toolbar" role="toolbar" aria-label="필기 도구">
       <div class="tool-group"><button class="tool active" data-tool="pen" title="펜 (P)">펜</button><button class="tool" data-tool="marker" title="형광펜 (H)">형광펜</button><button class="tool" data-tool="eraser" title="지우개 (E)">지우개</button><button class="tool" data-tool="hand" title="이동 (V)">이동</button></div>
       <div class="tool-group colors" id="colors" aria-label="필기 색상"></div>
-      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="segmented modeTabs" role="group" aria-label="필기 모드"><button id="mode_normal">일반</button><button id="mode_neat">정자</button><button id="mode_math">수학</button></div><button hidden id="originalInk">마지막 필기 보정 취소</button><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow"><label for="magnet">수평·수직</label><input id="magnet" type="range" min="0" max="100" step="5"><output id="magnetOut" for="magnet"></output></div><div class="stabRow"><label for="polish">획 다듬기</label><input id="polish" type="range" min="0" max="100" step="5"><output id="polishOut" for="polish"></output></div><div class="stabRow"><label for="korean">한글 형태</label><input id="korean" type="range" min="0" max="100" step="5"><output id="koreanOut" for="korean"></output></div><div class="stabRow"><label for="align">모눈 정렬</label><input id="align" type="range" min="0" max="100" step="5"><output id="alignOut" for="align"></output></div><p id="straightHelp">모눈 한 칸에 한 글자씩 쓰면 정렬돼요.</p><details id="advancedPen"><summary>펜 감도 및 세부 보정</summary><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="500" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="500" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="500" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="500" step="5"><output id="linePowerValue" for="linePower"></output></div></details><button type="button" id="resetPower">현재 모드 초기화</button></section></div>
+      <button id="widthBtn" aria-label="굵기"></button><div id="widthBox" hidden class="tool-group width-control"><span id="filterName" hidden></span><label for="size">굵기</label><input id="size" type="range" min="1" max="40" value="4"><span id="sizeValue">4</span><section id="penPrefs"><div class="segmented modeTabs" role="group" aria-label="필기 모드"><button id="mode_normal">일반</button><button id="mode_neat">정자</button><button id="mode_math">수학</button></div><button hidden id="originalInk">마지막 필기 보정 취소</button><div class="inkModes"><button id="fixedInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M4 8 Q20 0 40 7 T76 6" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/></svg>일정한 굵기</button><button id="pressureInk"><svg viewBox="0 0 80 14" aria-hidden="true"><path d="M3 9 Q21 -4 40 4 T77 6 Q60 17 39 10 T3 9" fill="currentColor"/></svg>필압 감지</button></div><div class="stabRow"><label for="magnet">수평·수직</label><input id="magnet" type="range" min="0" max="100" step="5"><output id="magnetOut" for="magnet"></output></div><div class="stabRow"><label for="polish">획 다듬기</label><input id="polish" type="range" min="0" max="100" step="5"><output id="polishOut" for="polish"></output></div><div class="stabRow"><label for="korean">한글 형태</label><input id="korean" type="range" min="0" max="100" step="5"><output id="koreanOut" for="korean"></output></div><div class="stabRow"><label for="align">모눈 정렬</label><input id="align" type="range" min="0" max="100" step="5"><output id="alignOut" for="align"></output></div><p id="straightHelp">한 칸에 한 글자씩 쓰면 모눈에 맞춰 정렬됩니다.</p><details id="advancedPen"><summary>펜 감도 및 세부 보정</summary><div class="stabRow" id="stabilityRow"><label for="stability">획 안정화</label><input type="range" id="stability" min="0" max="500" step="5"><output id="stabilityValue" for="stability"></output></div><div class="stabRow" id="tipPowerRow"><label for="tipPower">획 끝 보정</label><input type="range" id="tipPower" min="0" max="500" step="5"><output id="tipPowerValue" for="tipPower"></output></div><div class="stabRow" id="pressurePowerRow"><label for="pressurePower">필압 감도</label><input type="range" id="pressurePower" min="0" max="500" step="5"><output id="pressurePowerValue" for="pressurePower"></output></div><div class="stabRow" id="linePowerRow"><label for="linePower">직선 보정</label><input type="range" id="linePower" min="0" max="500" step="5"><output id="linePowerValue" for="linePower"></output></div></details><button type="button" id="resetPower">현재 모드 초기화</button></section></div>
       <div class="tool-group history"><button id="undo" class="icon" title="실행 취소 (Ctrl+Z)"></button><button id="redo" class="icon" title="다시 실행 (Ctrl+Y)"></button></div>
       <button id="paperType" class="outline" title="용지 스타일 변경">격자 용지</button>
     </div>
@@ -298,7 +298,7 @@ button.primary:hover{background:#2B40A0}
 <div id="board" tabindex="0" aria-label="페이지를 끌어 이동하거나 방향키로 이동"></div>
 <footer><button id="mapHome">선택 페이지</button><span id="mapHint" aria-live="polite">빈칸으로 이동 · 겹치면 교환</span><button aria-label="축소" id="mapLess">−</button><button aria-label="확대" id="mapMore">＋</button></footer>
 </dialog>
-<dialog id="exportDialog"><div class="dialog-head"><h2>노트 내보내기</h2><button class="icon" id="closeExport"></button></div><button id="downloadPng" class="outline export-option">현재 페이지 이미지 (PNG)</button><button id="printPdf" class="outline export-option">전체 노트 인쇄 / PDF 저장</button><p>PDF는 인쇄 창에서 PDF로 저장할 수 있어요.</p></dialog>
+<dialog id="exportDialog"><div class="dialog-head"><h2>노트 내보내기</h2><button class="icon" id="closeExport"></button></div><button id="downloadPng" class="outline export-option">현재 페이지 이미지 (PNG)</button><button id="printPdf" class="outline export-option">전체 노트 인쇄 / PDF 저장</button><p>인쇄 창에서 ‘PDF로 저장’을 선택하세요.</p></dialog>
 <div id="toast" role="status" class="toast" hidden></div>
 <div id="printArea"></div>
 <script>
@@ -390,7 +390,7 @@ async function saveNow(){
  if(!db)throw Error('unavailable')
  pendingWrite=dbPut();await pendingWrite
  if(v===saveVersion)$('saveState').textContent='저장됨';return true
- }catch(e){$('saveState').textContent='저장 실패';toast(e?.message==='conflict'?'다른 탭에서 수정됐어. 이 탭의 필기를 백업한 뒤 새로고침해 줘.':'저장 실패 · 노트 목록에서 백업을 내려받아 줘.')}
+ }catch(e){$('saveState').textContent='저장 실패';toast(e?.message==='conflict'?'다른 탭에서 노트가 변경되었습니다. 이 탭의 필기를 백업한 뒤 새로고침하세요.':'저장에 실패했습니다. 노트 목록에서 백업 파일을 내려받으세요.')}
  finally{pendingWrite=null;if(again){again=false;saveNow()}}
 }
 window.addEventListener('pagehide',()=>{if(!loading){finishActive();commitGroup();clearTimeout(saveTimer);saveNow()}})
@@ -448,7 +448,7 @@ function removeSheet(p){
  revert.textContent='실행 취소'
  revert.onclick=()=>{
  if(note()===n&&h().undo.at(-1)===cmd){undo();$('toast').hidden=true}
- else toast('도구 모음에서 실행 취소를 눌러 줘.')
+ else toast('도구 모음에서 ‘실행 취소’를 선택하세요.')
  }
  $('toast').append(revert)
 }
@@ -1030,7 +1030,7 @@ function undo(){finishActive();let a=h();if(!a.undo.length)return;a.redo.push(ap
 function redo(){finishActive();let a=h();if(!a.redo.length)return;a.undo.push(applySnapshot(a.redo.pop()));syncHistory()}
 function colorButton(v,i,cb,selected){const b=document.createElement('button');b.className='color-dot'+(selected?' active':'');b.style.setProperty('--color',v);b.title=LABELS[i];b.setAttribute('aria-label',LABELS[i]);b.setAttribute('aria-pressed',String(selected));b.onclick=cb;return b}
 function syncColors(){const box=$('colors');box.replaceChildren();PALETTE.forEach((v,i)=>box.append(colorButton(v,i,()=>{color=v;if(tool==='eraser'||tool==='hand')selectTool('pen');syncColors()},color===v)));const erase=$('eraseColors');erase.replaceChildren();PALETTE.forEach((v,i)=>erase.append(colorButton(v,i,()=>{if(eraseSet.has(v))eraseSet.delete(v);else eraseSet.add(v);syncEraser()},eraseSet.has(v))));paletteState()}
-function syncEraser(){let sel=eraseMode==='color';$('allMode').classList.toggle('active',!sel);$('colorMode').classList.toggle('active',sel);$('eraseChoices').hidden=!sel;$('eraserDescription').textContent=sel?'선택한 색상의 획만 지워요':'획 단위로 지우기';$('clearColor').textContent=sel?'현재 페이지에서 선택 색상 모두 지우기':'현재 페이지의 모든 필기 지우기';syncColors()}
+function syncEraser(){let sel=eraseMode==='color';$('allMode').classList.toggle('active',!sel);$('colorMode').classList.toggle('active',sel);$('eraseChoices').hidden=!sel;$('eraserDescription').textContent=sel?'선택한 색상의 획만 지웁니다.':'획 단위로 지우기';$('clearColor').textContent=sel?'현재 페이지에서 선택 색상 모두 지우기':'현재 페이지의 모든 필기 지우기';syncColors()}
 function syncSize(){let control=$('size');let val=barrelShown||tool==='eraser'?eraseSize:tool==='marker'?markerSize:size;control.max=barrelShown||tool==='eraser'?100:tool==='marker'?50:20;control.value=val;$('sizeValue').textContent=val}
 function selectTool(t){hideTip();finishActive();commitGroup();const same=tool===t;tool=t;syncPenPrefs();$('widthBox').hidden=!(same&&t==='pen'&&$('widthBox').hidden);document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',b.dataset.tool===t)});$('eraserPanel').hidden=t!=='eraser'||(same&&!$('eraserPanel').hidden);canvas.style.cursor=t==='hand'?'grab':'none';refreshTip();syncSize();syncEraser()}
 
@@ -1152,7 +1152,7 @@ async function pdfPages(file){
 }
 function validBackup(o){return o&&Array.isArray(o.notes)&&o.notes.length>0&&o.notes.every(n=>typeof n.name==='string'&&Array.isArray(n.pages)&&n.pages.length>0&&n.pages.every(p=>Number.isFinite(p.w)&&Number.isFinite(p.h)&&p.w>0&&p.h>0&&p.w<=4000&&p.h<=7000&&[p.imageHeight,p.sheetHeight].every(v=>v==null||Number.isFinite(v)&&v>0&&v<=p.h)&&Array.isArray(p.strokes)&&p.strokes.every(s=>PALETTE.includes(inkGroup(s.color))&&Number.isFinite(s.size)&&Array.isArray(s.points)&&s.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)))&&(!p.background||typeof p.background==='string'&&p.background.startsWith('data:image/'))))}
 function normalizeBackup(o){for(let n of o.notes){n.id=uid();n.page=Math.min(n.pages.length-1,Math.max(0,Number(n.page)||0));for(let p of n.pages){p.id=uid();if(!['blank','grid','lined','dots'].includes(p.style))p.style='grid'}}o.current=o.notes[0].id;return o}
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));$('size').oninput=e=>{let v=+e.target.value;if(barrelShown||tool==='eraser')eraseSize=v;else if(tool==='marker')markerSize=v;else size=v;$('sizeValue').textContent=v;refreshTip()};$('allMode').onclick=()=>{eraseMode='all';syncEraser()};$('colorMode').onclick=()=>{eraseMode='color';syncEraser()};$('clearColor').onclick=()=>{finishActive();if(focusCell&&!cells.has(coord(focusCell.c,focusCell.r))){toast('빈 페이지야.');return}let matches=s=>eraseMode==='all'||eraseSet.has(inkGroup(s.color));let n=page().strokes.filter(matches).length;if(!n){toast('지울 필기가 없어.');return}let before=snapshot();remember(before,page());eraseIndex=null;page().strokes=page().strokes.filter(s=>!matches(s));record(before);renderLater();$('eraserPanel').hidden=true};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));$('size').oninput=e=>{let v=+e.target.value;if(barrelShown||tool==='eraser')eraseSize=v;else if(tool==='marker')markerSize=v;else size=v;$('sizeValue').textContent=v;refreshTip()};$('allMode').onclick=()=>{eraseMode='all';syncEraser()};$('colorMode').onclick=()=>{eraseMode='color';syncEraser()};$('clearColor').onclick=()=>{finishActive();if(focusCell&&!cells.has(coord(focusCell.c,focusCell.r))){toast('빈 페이지입니다.');return}let matches=s=>eraseMode==='all'||eraseSet.has(inkGroup(s.color));let n=page().strokes.filter(matches).length;if(!n){toast('지울 필기가 없습니다.');return}let before=snapshot();remember(before,page());eraseIndex=null;page().strokes=page().strokes.filter(s=>!matches(s));record(before);renderLater();$('eraserPanel').hidden=true};
 $('undo').onclick=undo;$('redo').onclick=redo;$('inputMode').onclick=()=>{penOnly=!penOnly;setInput()};$('zoomFit').onclick=fitView;$('zoomIn').onclick=()=>zoomAt(scale*1.25);$('zoomOut').onclick=()=>zoomAt(scale/1.25);$('prev').onclick=()=>goPage(note().page-1);$('next').onclick=()=>goPage(note().page+1);
 $('title').oninput=e=>{note().name=e.target.value||'새 노트';document.title=note().name;refreshNoteList();save()};$('title').onblur=()=>{$('title').value=note().name};$('newNote').onclick=()=>{finishActive();let n=newNote('새 노트');data.notes.unshift(n);data.current=n.id;switchPage();save();dismiss()};$('addPage').onclick=()=>{finishActive();let p=newPage();p.style=page().background?'grid':page().style;note().pages.push(p);goPage(note().pages.length-1);dismiss()};$('deletePage').onclick=()=>removeSheet(page());$('paperType').onclick=()=>{if(page().background)return;let before=snapshot(),types=['blank','grid','lined','dots'];remember(before,page());page().style=types[(types.indexOf(page().style)+1)%types.length];record(before);renderLater();updatePaperButton()};
 $('showLibrary').onclick=()=>{let e=$('library');if(innerWidth<=800)e.classList.toggle('open');else e.classList.toggle('collapsed');requestAnimationFrame(fitView)};$('closeLibrary').onclick=()=>$('library').classList.remove('open');$('showPages').onclick=()=>{let e=$('pages');if(innerWidth<=800)e.classList.toggle('open');else e.classList.toggle('collapsed');requestAnimationFrame(fitView)};$('closePages').onclick=()=>$('pages').classList.remove('open');
@@ -1214,7 +1214,7 @@ $('import').onclick=()=>{sourceLibrary=true;$('file').accept='application/pdf,im
 $('file').onchange=async e=>{
  const f=e.target.files[0],library=sourceLibrary;e.target.value='';if(!f)return
  const pdf=f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')
- if(!library&&!pdf)return toast('PDF 파일을 선택해 줘.')
+ if(!library&&!pdf)return toast('PDF 파일을 선택하세요.')
  finishActive();commitGroup()
  const n=note(),col=focusCell?.c??page().col,row=focusCell?.r??page().row
  const target={col,row,page:cells.get(coord(col,row))}
@@ -1222,12 +1222,12 @@ $('file').onchange=async e=>{
  $('import').disabled=$('appendPdf').disabled=true
  const choice=pdf?await choosePdf(f,target,library):'note'
  if(!choice)return
- if(choice==='here'&&target.page?.background&&!confirm('현재 페이지의 기존 배경이 새 PDF 첫 장으로 교체돼. 필기는 유지돼. 교체할까?'))return
+ if(choice==='here'&&target.page?.background&&!confirm('현재 페이지의 배경을 PDF 첫 장으로 교체하시겠습니까? 기존 필기는 유지됩니다.'))return
  dismiss();toast('문서를 불러오는 중…')
  const ps=pdf?await pdfPages(f):[await imagePage(f)]
  if(!ps.length||ps.some(p=>!p.background?.startsWith('data:image/')||p.h<1||p.h>7000))throw Error('invalid page')
  if(choice!=='note'){
- if(n!==note()||$('arrange').open||cells.get(coord(col,row))!==target.page)return toast('페이지가 변경됐어. 다시 가져와 줘.')
+ if(n!==note()||$('arrange').open||cells.get(coord(col,row))!==target.page)return toast('페이지가 변경되었습니다. 파일을 다시 가져오세요.')
  importSheets(ps,target,choice==='here')
  }else{
  finishActive();commitGroup();let fresh=newNote(f.name.replace(/\.[^.]+$/,''));fresh.pages=ps;data.notes.unshift(fresh);data.current=fresh.id;dismiss();switchPage();save()
@@ -1236,13 +1236,13 @@ $('file').onchange=async e=>{
  const imported=note(),src=ps[0].pdfSource
  if(src){
  const batch=imported.pages.filter(p=>p.pdfSource?.batch===src.batch)
- if(batch.length!==src.total||batch.some((p,i)=>p.pdfSource.index!==i+1||!p.background))return toast('PDF 페이지 수가 맞지 않아. 페이지 목록을 확인해 줘.')
+ if(batch.length!==src.total||batch.some((p,i)=>p.pdfSource.index!==i+1||!p.background))return toast('가져온 페이지 수가 원본과 다릅니다. 페이지 목록을 확인하세요.')
  }
  clearTimeout(saveTimer)
  while(pendingWrite){try{await pendingWrite}catch{}}
  if(await saveNow()&&note()===imported)pdfDone(ps.length)
- }else toast('이미지를 불러왔어.')
- }catch(err){console.error(err);toast(err.pageNumber?err.total+'장 중 '+err.pageNumber+'쪽을 읽지 못해 추가를 중단했어.':'문서를 불러오지 못했어. PDF는 인터넷 연결이 필요해.')}finally{$('import').disabled=$('appendPdf').disabled=false}
+ }else toast('이미지를 불러왔습니다.')
+ }catch(err){console.error(err);toast(err.pageNumber?err.total+'장 중 '+err.pageNumber+'쪽을 읽을 수 없어 가져오기를 중단했습니다.':'문서를 불러올 수 없습니다. PDF를 열려면 인터넷 연결이 필요합니다.')}finally{$('import').disabled=$('appendPdf').disabled=false}
 }
 function moveSheet(p,c,r){
  if(p.col===c&&p.row===r)return
@@ -1255,11 +1255,11 @@ function moveSheet(p,c,r){
  }
  p.col=c;p.row=r;n.page=n.pages.indexOf(p);layout();record(cmd)
 }
-$('backup').onclick=()=>{finishActive();download(new Blob([JSON.stringify(data)],{type:'application/json'}),'notes-backup.json');toast('백업 파일을 내려받았어.')};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());if(!validBackup(d))throw Error('invalid');if(!confirm('백업을 불러와 현재 노트를 교체할까?'))return;finishActive();data=normalizeBackup(d);penOnly=data.penOnly!==false;loadPens();hist.clear();removedNotes.length=0;updateNoteUndo();flushVisuals();switchPage();setInput();save();toast('백업을 불러왔어.')}catch(err){toast('올바른 노트 백업 파일이 아니야.')}};
+$('backup').onclick=()=>{finishActive();download(new Blob([JSON.stringify(data)],{type:'application/json'}),'notes-backup.json');toast('백업 파일 다운로드를 시작했습니다.')};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());if(!validBackup(d))throw Error('invalid');if(!confirm('현재 노트 전체를 백업 파일의 내용으로 교체하시겠습니까?'))return;finishActive();data=normalizeBackup(d);penOnly=data.penOnly!==false;loadPens();hist.clear();removedNotes.length=0;updateNoteUndo();flushVisuals();switchPage();setInput();save();toast('백업을 불러왔습니다.')}catch(err){toast('유효한 노트 백업 파일이 아닙니다.')}};
 $('export').onclick=()=>$('exportDialog').showModal();$('closeExport').onclick=()=>$('exportDialog').close();$('downloadPng').onclick=async()=>{finishActive();let c=await exportCanvas(page());c.toBlob(b=>b&&download(b,`${note().name}-${note().page+1}.png`));$('exportDialog').close()};$('printPdf').onclick=async()=>{finishActive();$('exportDialog').close();let area=$('printArea');area.replaceChildren();for(let p of note().pages){let c=await exportCanvas(p),im=new Image();im.src=c.toDataURL('image/png');area.append(im);await im.decode().catch(()=>{})}window.print()};window.addEventListener('afterprint',()=>$('printArea').replaceChildren());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('widthBox').hidden=true;if(e.target.matches('input,textarea')||e.target.isContentEditable)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}else if(!e.ctrlKey&&!e.metaKey){let map={p:'pen',h:'marker',e:'eraser',v:'hand'};if(map[e.key.toLowerCase()])selectTool(map[e.key.toLowerCase()]);if(e.key==='Escape')$('eraserPanel').hidden=true}});
 document.addEventListener('pointerdown',e=>{if(!$('eraserPanel').hidden&&!e.target.closest('#eraserPanel,[data-tool=eraser]'))$('eraserPanel').hidden=true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!loading){if(!active)commitGroup();clearTimeout(saveTimer);saveNow()}});
-async function init(){try{db=await openDB();let saved=await dbGet();if(saved!=null&&!validBackup(saved))throw Error("invalid data");if(saved){data=saved;if(!data.notes.some(n=>n.id===data.current))data.current=data.notes[0].id;for(let n of data.notes)n.page=Math.max(0,Math.min(n.pages.length-1,Number(n.page)||0))}}catch(e){db=null;console.error(e);toast('브라우저가 저장을 제한하고 있어. 백업 기능을 사용해 줘.')}penOnly=data.penOnly!==false;loadPens();loading=false;syncColors();syncEraser();setInput();switchPage()}
+async function init(){try{db=await openDB();let saved=await dbGet();if(saved!=null&&!validBackup(saved))throw Error("invalid data");if(saved){data=saved;if(!data.notes.some(n=>n.id===data.current))data.current=data.notes[0].id;for(let n of data.notes)n.page=Math.max(0,Math.min(n.pages.length-1,Number(n.page)||0))}}catch(e){db=null;console.error(e);toast('브라우저에서 노트를 저장할 수 없습니다. 백업 기능을 사용하세요.')}penOnly=data.penOnly!==false;loadPens();loading=false;syncColors();syncEraser();setInput();switchPage()}
 /* Phosphor Icons
 MIT License
 
@@ -1314,7 +1314,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()})
 $('quickAdd').onclick=()=>$('addPage').click()
 $('fitPage').onclick=()=>{fitView();zoomAt(Math.min((view.clientHeight-32)/page().h,fit));}
 $('zoomFit').title='너비에 맞추기'
-$('viewport').addEventListener('pointerdown',()=>{if(tool==='eraser'&&eraseMode==='color'&&!eraseSet.size)toast('지울 색을 먼저 선택해 줘.')})
+$('viewport').addEventListener('pointerdown',()=>{if(tool==='eraser'&&eraseMode==='color'&&!eraseSet.size)toast('먼저 지울 색상을 선택하세요.')})
 
 
 
