@@ -1001,7 +1001,9 @@ function penContact(e){return !!(e.buttons&33)||e.pressure>0}
 function penEraser(e){
  if(e.pointerType!=='pen')return false
  if(e===lastSignal)return signal
+ const prior=lastSignal,wasHeld=prior?.pointerId===e.pointerId&&signal
  lastSignal=e;lastHover=performance.now()
+ if(prior&&prior.pointerId!==e.pointerId){buttonOnlyId=hoverId=null;mouseSide=false}
  if(e.type==='pointerup'||e.type==='pointercancel'){
   buttonOnlyId=hoverId=null;mouseSide=false;return signal=false
  }
@@ -1009,8 +1011,14 @@ function penEraser(e){
  // A button on pointermove identifies the change, not the held state.
  if(held)buttonOnlyId=null
  else if(e.type==='pointerdown'&&sideButton)buttonOnlyId=e.pointerId
- else if(sideButton||!penContact(e))buttonOnlyId=null
- else if(hoverId===e.pointerId&&e.button===0)buttonOnlyId=e.pointerId
+ else if(!penContact(e)){buttonOnlyId=null;mouseSide=false}
+ else if(sideButton){
+  // Accept tip-only barrel changes only during uninterrupted tip contact.
+  const chord=e.type==='pointermove'&&active?.id===e.pointerId&&prior?.pointerId===e.pointerId&&penContact(prior)
+  buttonOnlyId=chord&&!wasHeld?e.pointerId:null
+  if(wasHeld)mouseSide=false
+ }
+ else if(hoverId===e.pointerId&&e.type==='pointermove')buttonOnlyId=e.pointerId
  hoverId=held&&!penContact(e)?e.pointerId:null
  return signal=held||buttonOnlyId===e.pointerId||mouseSide
 }
@@ -1055,7 +1063,7 @@ view.addEventListener('pointermove',e=>{if(e.pointerType==='pen'&&!loading&&(!ac
 }
 if(active?.id===e.pointerId){e.preventDefault();if(active.input==='pen')lastPen=performance.now();let es=e.getCoalescedEvents?.()||[];for(const ev of es.length?es:[e]){let p=pointerPoint(ev);if(active.resumed){if(distance(active.resumed,p)*scale<2)continue;active.resumed=null}if(active.stroke)addInk(active,p);else eraseBetween(active.last,p);active.last=p}if(active.stroke){armLine(active);previewInk()}return}if(!touches.has(e.pointerId))return;e.preventDefault();touches.set(e.pointerId,local(e));let pts=[...touches.values()];if(!gesture)startGesture();if(pts.length>=2&&gesture.type==='pinch'){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;scale=Math.max(Math.min(fit*.26,(view.clientHeight-32)/page().h),Math.min(fit*6,gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist));tx=x-gesture.anchorX*scale;ty=y-gesture.anchorY*scale;bound()}else if(pts.length===1&&gesture.type==='pan'){let p=pts[0];tx=gesture.tx+p.x-gesture.startX;ty=gesture.ty+p.y-gesture.startY;bound()}});
 
-view.addEventListener('pointerup',e=>endPointer(e,false));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>endPointer(e,true));view.addEventListener('contextmenu',e=>e.preventDefault());
+view.addEventListener('pointerup',e=>endPointer(e,false));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>{endPointer(e,true);if(e.pointerType==='pen'&&lastSignal?.pointerId===e.pointerId)resetSide()});view.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('wheel',e=>{if(active||e.target.closest('.view-controls'))return;e.preventDefault();let p=local(e);if(e.ctrlKey||e.metaKey)zoomAt(scale*Math.exp(-e.deltaY*.008),p.x,p.y);else{tx-=e.deltaX;ty-=e.deltaY;bound()}},{passive:false});
 function setInput(){let b=$('inputMode');b.setAttribute('aria-pressed',String(penOnly));b.innerHTML=ico('pen')+(penOnly?'S펜 전용':'펜 + 마우스');b.title='마우스 필기 허용 전환';save()}
 function download(blob,name){let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
