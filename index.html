@@ -225,6 +225,15 @@ button.primary:hover{background:#2B40A0}
 </style><style>
 #tipRing{position:absolute;top:0;left:0;pointer-events:none;border-radius:50%;background:transparent;box-shadow:0 0 0 1px #18202ef2,0 0 0 2px #ffffffdc;will-change:transform}
 #tipRing[hidden]{display:none}
+</style><style>
+#pdfTarget{width:min(390px,92vw)}#pdfTarget .dialog-head{margin-bottom:0}
+#pdfName{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin:5px 0 16px}
+#pdfTarget .export-option{padding:14px;font-weight:600;font-size:15px}
+#pdfTarget .export-option:is(:hover,:focus-visible){border-color:var(--accent);background:#f5f8ff}
+#pdfTarget small{display:block;color:#576277;margin-top:5px;font-size:12px;line-height:1.55;font-weight:400}
+#pdfNote{margin-top:5px;color:#435477}
+#toast button{font-weight:600;color:#cad8ff;padding:6px 0 6px 15px}
+#board .moving{opacity:.95;outline:2px solid #4d71ff}
 </style></head>
 <body><div id="menu" hidden><input id="title" placeholder="노트 제목" aria-label="노트 이름" value="새 노트" maxlength="80"></div><div id="nav"></div>
 <div class="app" id="app">
@@ -252,7 +261,7 @@ button.primary:hover{background:#2B40A0}
         
         
       </section>
-      <aside class="pages" id="pages"><div class="pages-head"><strong>페이지</strong><button id="addPage" class="icon" title="페이지 추가" aria-label="페이지 추가"></button><button id="closePages" class="icon" aria-label="페이지 목록 닫기"></button></div><div class="page-actions"><button class="outline" id="appendPdf">PDF 추가</button><button class="outline" id="arrangeBtn">페이지 배치</button></div><div id="pageList" class="page-list"></div><button id="deletePage" class="text danger">현재 페이지 삭제</button></aside>
+      <aside class="pages" id="pages"><div class="pages-head"><strong>페이지</strong><button id="addPage" class="icon" title="페이지 추가" aria-label="페이지 추가"></button><button id="closePages" class="icon" aria-label="페이지 목록 닫기"></button></div><div class="page-actions"><button class="outline" id="appendPdf">PDF 가져오기</button><button class="outline" id="arrangeBtn">페이지 배치</button></div><div id="pageList" class="page-list"></div><button id="deletePage" class="text danger">현재 페이지 삭제</button></aside>
     </div>
   <div class="view-controls"><button id="prev" title="이전 페이지" aria-label="이전 페이지"></button><span id="pageCounter" class="page-count">1 / 1</span><button id="next" title="다음 페이지" aria-label="다음 페이지"></button><i></i><button id="quickAdd"></button><button id="zoomOut" aria-label="축소"></button><button id="zoomFit" title="화면에 맞춤">100%</button><button id="zoomIn" aria-label="확대"></button><button id="fitPage"></button></div></main>
 </div>
@@ -262,6 +271,13 @@ button.primary:hover{background:#2B40A0}
   <div id="eraseChoices" hidden><div class="small-label">지울 색상 (복수 선택)</div><div class="erase-colors" id="eraseColors"></div></div>
   <button id="clearColor" class="danger-outline">현재 페이지의 모든 필기 지우기</button>
 </section>
+<dialog id="pdfTarget" aria-labelledby="pdfTitle">
+<div class="dialog-head"><h2 id="pdfTitle">PDF 가져오기</h2><button id="pdfCancel" class="text">취소</button></div>
+<p id="pdfName"></p>
+<button id="pdfHere" class="outline export-option">지금 페이지에 가져오기<small id="pdfDetail"></small></button>
+<button id="pdfNext" class="outline export-option">새 페이지에 가져오기<small>같은 노트에서 이 열의 마지막 페이지 아래에 추가</small></button>
+<button id="pdfNote" class="text">새 노트로 열기</button>
+</dialog>
 <dialog id="arrange" aria-label="페이지 배치">
 <header><strong>페이지 배치</strong><button id="mapUndo">취소</button><button id="mapRedo">다시</button><button id="mapDone">완료</button></header>
 <div id="board" tabindex="0" aria-label="페이지를 끌어 이동하거나 방향키로 이동"></div>
@@ -304,7 +320,7 @@ function dbGet(){
    const {count,hasImage}=p
    delete p.count;delete p.hasImage;p.strokes=[];p.background=null
    disk.set(p.id,{count,hasImage});diskArrays.set(p.strokes,count)
-   if(hasImage){let bg=store.get('image:'+p.id);bg.onsuccess=()=>{p.background=bg.result;if(!bg.result)missing=true}}
+   if(hasImage){let bg=store.get('image:'+p.id);bg.onsuccess=()=>{p.background=bg.result;disk.get(p.id).background=bg.result;if(!bg.result)missing=true}}
    for(let j=0;j<count;j+=CHUNK){
     let chunk=store.get('ink:'+p.id+':'+j)
     chunk.onsuccess=()=>{const group=chunk.result;if(!Array.isArray(group)||group.length!==Math.min(CHUNK,count-j)){missing=true;return}for(let i=0;i<group.length;i++)p.strokes[j+i]=group[i]}
@@ -325,12 +341,11 @@ function dbPut(){
  const notes=data.notes.map(n=>({...n,pages:n.pages.map(p=>{
   const {background,strokes,...meta}=p,count=strokes.length,hasImage=!!background,old=disk.get(p.id)
   if(!p.id||next.has(p.id)){throw Error('invalid page id')}
-  // Page backgrounds are immutable. Imports and restores allocate new IDs.
-  if(hasImage&&!old?.hasImage)store.put(background,'image:'+p.id)
+  if(hasImage&&old?.background!==background)store.put(background,'image:'+p.id)
   const last=diskArrays.get(strokes)
   const start=last===count?count:Math.floor((last||0)/CHUNK)*CHUNK
   for(let j=start;j<count;j+=CHUNK)store.put(strokes.slice(j,j+CHUNK),'ink:'+p.id+':'+j)
-  next.set(p.id,{count,hasImage});arrays.set(strokes,count)
+  next.set(p.id,{count,hasImage,background});arrays.set(strokes,count)
   return {...meta,count,hasImage}
  })}))
  for(const [id,old] of disk){
@@ -690,12 +705,12 @@ function paintRegion(p,z,a,b){
    if(tileCache.size>=MAX_TILES){const first=tileCache.keys().next().value;item=tileCache.get(first);tileCache.delete(first);item.ref=null;item.fresh=false}
    else{let el=document.createElement('canvas');el.width=el.height=TILE;item={el,c:el.getContext('2d')}}
   }
-  if(p.background)imageReady=!!(item.fresh&&item.ref===p.strokes&&item.loaded)||!!getBackground(p.background,renderLater)
+  if(p.background)imageReady=!!(item.fresh&&item.bg===p.background&&item.ref===p.strokes&&item.loaded)||!!getBackground(p.background,renderLater)
   const c=item.c
-  if(!item.fresh||(p.id&&item.ref!==p.strokes)||item.loaded!==imageReady){
+  if(!item.fresh||item.bg!==p.background||(p.id&&item.ref!==p.strokes)||item.loaded!==imageReady){
    c.setTransform(1,0,0,1,0,0);c.fillStyle='white';c.fillRect(0,0,TILE,TILE)
    drawPage(c,{...p,strokes:[]},W*z,p.h*z,renderLater,-ox,-oy)
-   item.count=0;item.ref=p.strokes;item.loaded=imageReady;item.fresh=true
+   item.count=0;item.bg=p.background;item.ref=p.strokes;item.loaded=imageReady;item.fresh=true
   }
   if(item.count<p.strokes.length){
    c.setTransform(z,0,0,z,-ox,-oy)
@@ -907,7 +922,7 @@ function colorButton(v,i,cb,selected){const b=document.createElement('button');b
 function syncColors(){const box=$('colors');box.replaceChildren();PALETTE.forEach((v,i)=>box.append(colorButton(v,i,()=>{color=v;if(tool==='eraser'||tool==='hand')selectTool('pen');syncColors()},color===v)));const erase=$('eraseColors');erase.replaceChildren();PALETTE.forEach((v,i)=>erase.append(colorButton(v,i,()=>{if(eraseSet.has(v))eraseSet.delete(v);else eraseSet.add(v);syncEraser()},eraseSet.has(v))));paletteState()}
 function syncEraser(){let sel=eraseMode==='color';$('allMode').classList.toggle('active',!sel);$('colorMode').classList.toggle('active',sel);$('eraseChoices').hidden=!sel;$('eraserDescription').textContent=sel?'선택한 색상의 획만 지워요':'획 단위로 지우기';$('clearColor').textContent=sel?'현재 페이지에서 선택 색상 모두 지우기':'현재 페이지의 모든 필기 지우기';syncColors()}
 function syncSize(){let control=$('size');let val=tool==='eraser'?eraseSize:tool==='marker'?markerSize:size;control.max=tool==='eraser'?100:tool==='marker'?50:20;control.value=val;$('sizeValue').textContent=val}
-function selectTool(t){finishActive();commitGroup();const same=tool===t;tool=t;syncPenPrefs();$('widthBox').hidden=!(same&&t==='pen'&&$('widthBox').hidden);document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',b.dataset.tool===t)});$('eraserPanel').hidden=t!=='eraser'||(same&&!$('eraserPanel').hidden);canvas.style.cursor=t==='hand'?'grab':'none';refreshTip();syncSize();syncEraser()}
+function selectTool(t){hideTip();finishActive();commitGroup();const same=tool===t;tool=t;syncPenPrefs();$('widthBox').hidden=!(same&&t==='pen'&&$('widthBox').hidden);document.querySelectorAll('[data-tool]').forEach(b=>{b.classList.toggle('active',b.dataset.tool===t);b.setAttribute('aria-pressed',b.dataset.tool===t)});$('eraserPanel').hidden=t!=='eraser'||(same&&!$('eraserPanel').hidden);canvas.style.cursor=t==='hand'?'grab':'none';refreshTip();syncSize();syncEraser()}
 
 function local(e){let r=view.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
 function dseg(p,a,b){let dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-a.x-t*dx,p.y-a.y-t*dy)}
@@ -916,8 +931,36 @@ function segmentDistance(a,b,c,d){if(Math.max(a.x,b.x)>=Math.min(c.x,d.x)&&Math.
 
 
 function startGesture(){let pts=[...touches.values()];if(pts.length>=2){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;gesture={type:'pinch',dist:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),scale,anchorX:(x-tx)/scale,anchorY:(y-ty)/scale,swiped:true}}else if(pts.length){let p=pts[0];gesture={type:'pan',x:p.x,y:p.y,startX:p.x,startY:p.y,started:performance.now(),tx,ty,swiped:false}}else gesture=null}
-view.addEventListener('pointerdown',e=>{if(e.target.closest('.view-controls')||loading)return;if(e.pointerType==='touch'&&!active)commitGroup();if(e.button!==0&&e.pointerType!=='pen')return;let isPen=e.pointerType==='pen';if(isPen){lastPen=performance.now();touches.clear();gesture=null}if(e.pointerType==='touch'&&(active?.input==='pen'||performance.now()-lastPen<150))return;if(e.pointerType==='touch'||tool==='hand'||(e.pointerType==='mouse'&&penOnly)){if(active)return;e.preventDefault();view.setPointerCapture(e.pointerId);touches.set(e.pointerId,local(e));startGesture();return}if(!isPen&&!(e.pointerType==='mouse'&&!penOnly))return;if(active)finishActive();if(!paper.contains(e.target)||loading)return;e.preventDefault();view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;let p=pointerPoint(e);let erasing=tool==='eraser'||(isPen&&(e.button===5||!!(e.buttons&32)));startGroupInput(p,erasing);active={id:e.pointerId,input:e.pointerType,page:page().id,before:snapshot(),last:p,changed:false,stroke:erasing?null:{id:uid(),kind:tool==='marker'?'marker':'pen',color,size:tool==='marker'?markerSize:size,smooth:tool==='pen',sensitivity:pressurePower/100,fixed:!pressureOn||!isPen||pressurePower===0,points:[p]}};if(erasing)eraseBetween(p,p);else previewInk()});
-view.addEventListener('pointermove',e=>{if(active?.id===e.pointerId){e.preventDefault();if(active.input==='pen')lastPen=performance.now();let es=e.getCoalescedEvents?.()||[];for(const ev of es.length?es:[e]){let p=pointerPoint(ev);if(active.stroke)addInk(active,p);else eraseBetween(active.last,p);active.last=p}if(active.stroke){armLine(active);previewInk()}return}if(!touches.has(e.pointerId))return;e.preventDefault();touches.set(e.pointerId,local(e));let pts=[...touches.values()];if(!gesture)startGesture();if(pts.length>=2&&gesture.type==='pinch'){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;scale=Math.max(Math.min(fit*.26,(view.clientHeight-32)/page().h),Math.min(fit*6,gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist));tx=x-gesture.anchorX*scale;ty=y-gesture.anchorY*scale;bound()}else if(pts.length===1&&gesture.type==='pan'){let p=pts[0];tx=gesture.tx+p.x-gesture.startX;ty=gesture.ty+p.y-gesture.startY;bound()}});
+let barrelShown=false
+function penEraser(e){
+ return e.pointerType==='pen'&&(!!(e.buttons&34)||e.type==='pointerdown'&&(e.button===2||e.button===5))
+}
+function penContact(e){return !!(e.buttons&33)||e.pressure>0}
+function showBarrel(on){
+ if(on===barrelShown)return
+ barrelShown=on
+ const display=on?'eraser':tool
+ document.querySelectorAll('[data-tool]').forEach(b=>{
+ const chosen=b.dataset.tool===display
+ b.classList.toggle('active',chosen);b.setAttribute('aria-pressed',String(chosen))
+ })
+ canvas.style.cursor=display==='hand'?'grab':'none'
+}
+function beginInput(e){
+ const isPen=e.pointerType==='pen'
+ let p=pointerPoint(e);let erasing=tool==='eraser'||penEraser(e);startGroupInput(p,erasing);active={id:e.pointerId,input:e.pointerType,page:page().id,before:snapshot(),last:p,changed:false,stroke:erasing?null:{id:uid(),kind:tool==='marker'?'marker':'pen',color,size:tool==='marker'?markerSize:size,smooth:tool==='pen',sensitivity:pressurePower/100,fixed:!pressureOn||!isPen||pressurePower===0,points:[p]}};if(erasing)eraseBetween(p,p);else previewInk()
+}
+view.addEventListener('pointerdown',e=>{if(e.target.closest('.view-controls')||loading)return;if(e.pointerType==='touch'&&!active)commitGroup();if(e.button!==0&&e.pointerType!=='pen')return;let isPen=e.pointerType==='pen';if(isPen){lastPen=performance.now();touches.clear();gesture=null}if(e.pointerType==='touch'&&(active?.input==='pen'||performance.now()-lastPen<150))return;if(isPen&&penEraser(e)&&!penContact(e)){e.preventDefault();return}if(e.pointerType==='touch'||(tool==='hand'&&!penEraser(e))||(e.pointerType==='mouse'&&penOnly)){if(active)return;e.preventDefault();view.setPointerCapture(e.pointerId);touches.set(e.pointerId,local(e));startGesture();return}if(!isPen&&!(e.pointerType==='mouse'&&!penOnly))return;if(active)finishActive();if(!paper.contains(e.target)||loading)return;e.preventDefault();view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;beginInput(e)});
+view.addEventListener('pointermove',e=>{if(e.pointerType==='pen'&&!loading&&(!active||active.id===e.pointerId)){
+ const temp=penEraser(e),wantsErase=temp||tool==='eraser'
+ if(active&&(!penContact(e)||!!active.stroke===wantsErase||tool==='hand'&&!temp))finishActive()
+ if(temp&&touches.delete(e.pointerId))startGesture()
+ if(!active&&penContact(e)&&(temp||(barrelShown&&tool!=='hand'))&&(paper.contains(e.target)||e.target===view)){
+ e.preventDefault();lastPen=performance.now();touches.clear();gesture=null
+ view.setPointerCapture(e.pointerId);$('eraserPanel').hidden=true;beginInput(e);return
+ }
+}
+if(active?.id===e.pointerId){e.preventDefault();if(active.input==='pen')lastPen=performance.now();let es=e.getCoalescedEvents?.()||[];for(const ev of es.length?es:[e]){let p=pointerPoint(ev);if(active.stroke)addInk(active,p);else eraseBetween(active.last,p);active.last=p}if(active.stroke){armLine(active);previewInk()}return}if(!touches.has(e.pointerId))return;e.preventDefault();touches.set(e.pointerId,local(e));let pts=[...touches.values()];if(!gesture)startGesture();if(pts.length>=2&&gesture.type==='pinch'){let [a,b]=pts;let x=(a.x+b.x)/2,y=(a.y+b.y)/2;scale=Math.max(Math.min(fit*.26,(view.clientHeight-32)/page().h),Math.min(fit*6,gesture.scale*Math.hypot(a.x-b.x,a.y-b.y)/gesture.dist));tx=x-gesture.anchorX*scale;ty=y-gesture.anchorY*scale;bound()}else if(pts.length===1&&gesture.type==='pan'){let p=pts[0];tx=gesture.tx+p.x-gesture.startX;ty=gesture.ty+p.y-gesture.startY;bound()}});
 
 view.addEventListener('pointerup',e=>endPointer(e,false));view.addEventListener('pointercancel',e=>endPointer(e,true));view.addEventListener('lostpointercapture',e=>endPointer(e,true));view.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('wheel',e=>{if(active||e.target.closest('.view-controls'))return;e.preventDefault();let p=local(e);if(e.ctrlKey||e.metaKey)zoomAt(scale*Math.exp(-e.deltaY*.008),p.x,p.y);else{tx-=e.deltaX;ty-=e.deltaY;bound()}},{passive:false});
@@ -932,13 +975,75 @@ document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.d
 $('undo').onclick=undo;$('redo').onclick=redo;$('inputMode').onclick=()=>{penOnly=!penOnly;setInput()};$('zoomFit').onclick=fitView;$('zoomIn').onclick=()=>zoomAt(scale*1.25);$('zoomOut').onclick=()=>zoomAt(scale/1.25);$('prev').onclick=()=>goPage(note().page-1);$('next').onclick=()=>goPage(note().page+1);
 $('title').oninput=e=>{note().name=e.target.value||'새 노트';document.title=note().name;refreshNoteList();save()};$('title').onblur=()=>{$('title').value=note().name};$('newNote').onclick=()=>{finishActive();let n=newNote('새 노트');data.notes.unshift(n);data.current=n.id;switchPage();save();dismiss()};$('addPage').onclick=()=>{finishActive();let p=newPage();p.style=page().background?'grid':page().style;note().pages.push(p);goPage(note().pages.length-1);dismiss()};$('deletePage').onclick=()=>{if(note().pages.length===1||!confirm('현재 페이지를 삭제할까?'))return;finishActive();hist.delete(note().id);note().pages.splice(note().page,1);note().page=Math.min(note().page,note().pages.length-1);switchPage();save()};$('paperType').onclick=()=>{if(page().background)return;let before=snapshot(),types=['blank','grid','lined','dots'];remember(before,page());page().style=types[(types.indexOf(page().style)+1)%types.length];record(before);renderLater();updatePaperButton()};
 $('showLibrary').onclick=()=>{let e=$('library');if(innerWidth<=800)e.classList.toggle('open');else e.classList.toggle('collapsed');requestAnimationFrame(fitView)};$('closeLibrary').onclick=()=>$('library').classList.remove('open');$('showPages').onclick=()=>{let e=$('pages');if(innerWidth<=800)e.classList.toggle('open');else e.classList.toggle('collapsed');requestAnimationFrame(fitView)};$('closePages').onclick=()=>$('pages').classList.remove('open');
-function appendSheets(ps){
+function importSheets(ps,target,here){
  finishActive();commitGroup()
- const n=note(),cmd=snapshot(),c=page().col
- let r=page().row+1
+ const n=note(),cmd=snapshot(),c=target.col
+ let first=null,r=target.row+1
+ if(here){
+ const current=cells.get(coord(c,target.row)),src=ps[0]
+ if(current){
+ remember(cmd,current)
+ current.background=src.background;current.style='blank'
+ current.h=current.strokes.length?Math.max(current.sheetHeight||current.h,src.h):src.h
+ delete current.sheetHeight;delete current.imageHeight
+ if(current.h>src.h)current.imageHeight=src.h
+ first=current
+ }else{
+ first=src;first.col=c;first.row=target.row;remember(cmd,first,true);n.pages.push(first)
+ }
+ }
  for(const p of n.pages)if(p.col===c)r=Math.max(r,p.row+1)
- for(const p of ps){p.col=c;p.row=r++;remember(cmd,p,true);n.pages.push(p)}
- n.page=n.pages.length-ps.length;cmd.spatial=true;record(cmd);dismiss();switchPage()
+ for(const p of ps.slice(here?1:0)){
+ p.col=c;p.row=r++;remember(cmd,p,true);n.pages.push(p);first??=p
+ }
+ n.page=n.pages.indexOf(first);cmd.spatial=true;record(cmd);dismiss();switchPage()
+}
+function choosePdf(f,target,library){
+ const dialog=$('pdfTarget')
+ $('pdfName').textContent=f.name
+ $('pdfDetail').textContent=(target.page?.background?'기존 배경을 교체하고 필기는 유지':'첫 장을 배경으로 넣고 필기는 유지')+' · 나머지는 열 끝에 추가'
+ $('pdfNote').hidden=!library
+ return new Promise(resolve=>{
+ let choice=null
+ dialog.onclose=()=>{dialog.onclose=null;resolve(choice)}
+ for(const [id,value] of [['pdfHere','here'],['pdfNext','next'],['pdfNote','note'],['pdfCancel',null]]){
+ $(id).onclick=()=>{choice=value;dialog.close()}
+ }
+ dialog.showModal()
+ $('pdfNext').focus()
+ })
+}
+function pdfDone(count){
+ toast('PDF '+count+'장 가져옴')
+ const action=document.createElement('button')
+ action.textContent='페이지 배치';action.onclick=()=>{$('toast').hidden=true;$('arrangeBtn').click()}
+ $('toast').append(action);clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5500)
+}
+let sourceLibrary=false
+$('appendPdf').onclick=()=>{sourceLibrary=false;$('file').accept='application/pdf';$('file').click()}
+$('import').onclick=()=>{sourceLibrary=true;$('file').accept='application/pdf,image/*';$('file').click()}
+$('file').onchange=async e=>{
+ const f=e.target.files[0],library=sourceLibrary;e.target.value='';if(!f)return
+ const pdf=f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')
+ if(!library&&!pdf)return toast('PDF 파일을 선택해 줘.')
+ finishActive();commitGroup()
+ const n=note(),col=focusCell?.c??page().col,row=focusCell?.r??page().row
+ const target={col,row,page:cells.get(coord(col,row))}
+ try{
+ $('import').disabled=$('appendPdf').disabled=true
+ const choice=pdf?await choosePdf(f,target,library):'note'
+ if(!choice)return
+ dismiss();toast('문서를 불러오는 중…')
+ const ps=pdf?await pdfPages(f):[await imagePage(f)]
+ if(!ps.length||ps.some(p=>!p.background?.startsWith('data:image/')||p.h<1||p.h>7000))throw Error('invalid page')
+ if(choice!=='note'){
+ if(n!==note()||$('arrange').open||cells.get(coord(col,row))!==target.page)return toast('페이지가 변경됐어. 다시 가져와 줘.')
+ importSheets(ps,target,choice==='here')
+ }else{
+ finishActive();commitGroup();let fresh=newNote(f.name.replace(/\.[^.]+$/,''));fresh.pages=ps;data.notes.unshift(fresh);data.current=fresh.id;dismiss();switchPage();save()
+ }
+ if(pdf)pdfDone(ps.length);else toast('이미지를 불러왔어.')
+ }catch(err){console.error(err);toast('문서를 불러오지 못했어. PDF는 인터넷 연결이 필요해.')}finally{$('import').disabled=$('appendPdf').disabled=false}
 }
 function moveSheet(p,c,r){
  if(p.col===c&&p.row===r)return
@@ -950,25 +1055,6 @@ function moveSheet(p,c,r){
   cmd.swap=[i,j];n.pages[i]=other;n.pages[j]=p
  }
  p.col=c;p.row=r;n.page=n.pages.indexOf(p);layout();record(cmd)
-}
-let appendTo=null
-$('appendPdf').onclick=()=>{appendTo=note();$('file').accept='application/pdf';$('file').click()}
-$('import').onclick=()=>{appendTo=null;$('file').accept='application/pdf,image/*';$('file').click()}
-$('file').onchange=async e=>{
- let f=e.target.files[0],target=appendTo;e.target.value='';if(!f)return
- try{
- $('import').disabled=$('appendPdf').disabled=true;toast('문서를 불러오는 중…')
- const pdf=f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf')
- if(target&&!pdf)return toast('PDF 파일을 선택해 줘.')
- const ps=pdf?await pdfPages(f):[await imagePage(f)]
- if(!ps.length||ps.some(p=>!p.background?.startsWith('data:image/')||p.h<1||p.h>7000))throw Error('invalid page')
- if(target){
- if(target!==note()||$('arrange').open)return toast('원래 노트에서 다시 추가해 줘.')
- appendSheets(ps);toast(ps.length+'페이지를 추가했어.')
- }else{
- finishActive();commitGroup();let n=newNote(f.name.replace(/\.[^.]+$/,''));n.pages=ps;data.notes.unshift(n);data.current=n.id;dismiss();switchPage();save();toast('문서를 불러왔어.')
- }
- }catch(err){console.error(err);toast('문서를 불러오지 못했어. PDF는 인터넷 연결이 필요해.')}finally{$('import').disabled=$('appendPdf').disabled=false}
 }
 $('backup').onclick=()=>{finishActive();download(new Blob([JSON.stringify(data)],{type:'application/json'}),'notes-backup.json');toast('백업 파일을 내려받았어.')};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());if(!validBackup(d))throw Error('invalid');if(!confirm('백업을 불러와 현재 노트를 교체할까?'))return;finishActive();data=normalizeBackup(d);penOnly=data.penOnly!==false;loadPens();hist.clear();flushVisuals();switchPage();setInput();save();toast('백업을 불러왔어.')}catch(err){toast('올바른 노트 백업 파일이 아니야.')}};
 $('export').onclick=()=>$('exportDialog').showModal();$('closeExport').onclick=()=>$('exportDialog').close();$('downloadPng').onclick=async()=>{finishActive();let c=await exportCanvas(page());c.toBlob(b=>b&&download(b,`${note().name}-${note().page+1}.png`));$('exportDialog').close()};$('printPdf').onclick=async()=>{finishActive();$('exportDialog').close();let area=$('printArea');area.replaceChildren();for(let p of note().pages){let c=await exportCanvas(p),im=new Image();im.src=c.toDataURL('image/png');area.append(im);await im.decode().catch(()=>{})}window.print()};window.addEventListener('afterprint',()=>$('printArea').replaceChildren());
@@ -1071,10 +1157,13 @@ function installBoard(){
  function paint(){
  const Hm=height(),seen=new Set(),d=drag?.moving?drag:null
  b.style.backgroundSize=w+'px '+Hm+'px';b.style.backgroundPosition=x+'px '+y+'px'
+ if(d){d.c=Math.floor((d.x-d.dx-x)/w);d.r=Math.floor((d.y-d.dy-y)/Hm)}
+ const swapping=d&&cells.get(coord(d.c,d.r))
  function place(p,i){
  const moving=d&&d.p===p
  let cx=x+w*(p.col+.5),cy=y+Hm*(p.row+.5)
- if(moving){cx=d.x-d.dx;cy=d.y-d.dy}
+ if(moving){cx=x+w*(d.c+.5);cy=y+Hm*(d.r+.5)}
+ else if(p===swapping){cx=x+w*(d.p.col+.5);cy=y+Hm*(d.p.row+.5)}
  if(cx<-w||cx>b.clientWidth+w||cy<-Hm||cy>b.clientHeight+Hm)return
  seen.add(p)
  let el=tiles.get(p)
@@ -1091,10 +1180,10 @@ function installBoard(){
  for(const [p,el] of tiles)if(!seen.has(p)){el.remove();tiles.delete(p)}
  mark.hidden=!d
  if(d){
- d.c=Math.floor((d.x-d.dx-x)/w);d.r=Math.floor((d.y-d.dy-y)/Hm)
+
  Object.assign(mark.style,{left:x+d.c*w+3+'px',top:y+d.r*Hm+3+'px',width:w-6+'px',height:Hm-6+'px',zIndex:1})
  }
- const hint=d?(cells.has(coord(d.c,d.r))&&cells.get(coord(d.c,d.r))!==d.p?'자리 교환':'이동'):'빈칸으로 이동 · 겹치면 교환'
+ const hint=d?(swapping&&swapping!==d.p?'자리 교환':'이동'):'빈칸으로 이동 · 겹치면 교환'
  if($('mapHint').textContent!==hint)$('mapHint').textContent=hint
  $('mapUndo').disabled=!h().undo.at(-1)?.spatial;$('mapRedo').disabled=!h().redo.at(-1)?.spatial
  }
@@ -1150,9 +1239,9 @@ function installBoard(){
 installBoard()
 const tipRing=$('tipRing')
 let tipPosition=null
-function hideTip(){tipPosition=null;tipRing.hidden=true}
+function hideTip(){showBarrel(false);tipPosition=null;tipRing.hidden=true}
 function refreshTip(){
- if(!tipPosition||tool==='hand'){hideTip();return}
+ if(!tipPosition||(tool==='hand'&&!barrelShown)){hideTip();return}
  const {x,y,pen,pressure,back}=tipPosition
  const erasing=active?!active.stroke:tool==='eraser'||back
  let diameter
@@ -1169,10 +1258,10 @@ function refreshTip(){
 function trackTip(e){
  if(e.pointerType==='touch'){if(!active)hideTip();return}
  if(active&&active.id!==e.pointerId)return
- if(tool==='hand'||(!active&&!paper.contains(e.target)&&e.target!==view)){hideTip();return}
+ showBarrel(penEraser(e));if((tool==='hand'&&!barrelShown)||(!active&&!paper.contains(e.target)&&e.target!==view)){hideTip();return}
  const {x,y}=local(e),pen=e.pointerType==='pen'
  if(x<0||y<0||x>=view.clientWidth||y>=view.clientHeight){hideTip();return}
- tipPosition={x,y,pen,pressure:e.pressure,back:pen&&(e.button===5||!!(e.buttons&32))}
+ tipPosition={x,y,pen,pressure:e.pressure,back:penEraser(e)}
  refreshTip()
 }
 for(const name of ['pointerenter','pointermove','pointerdown','pointerup'])view.addEventListener(name,trackTip)
