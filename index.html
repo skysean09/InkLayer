@@ -258,7 +258,7 @@ button.primary:hover{background:#2B40A0}
     <button id="import" class="outline"> PDF / 이미지 불러오기</button>
     <input id="file" type="file" accept="application/pdf,image/*" hidden>
     
-    <div id="noteList" class="note-list"></div>
+    <button hidden id="undoNoteDelete" class="outline" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;color:#385ac7"></button><div id="noteList" class="note-list"></div>
     <div class="library-footer"><button id="backup" class="outline">백업 내려받기</button><button id="restore" class="text">백업 불러오기</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
   </aside>
   <main class="workspace">
@@ -394,12 +394,44 @@ async function saveNow(){
  finally{pendingWrite=null;if(again){again=false;saveNow()}}
 }
 window.addEventListener('pagehide',()=>{if(!loading){finishActive();commitGroup();clearTimeout(saveTimer);saveNow()}})
-function refreshNoteList(){const list=$('noteList');list.replaceChildren();for(const n of data.notes){const row=document.createElement('div');row.className='note-item'+(n.id===data.current?' active':'');const open=document.createElement('button');const icon=document.createElement('span');icon.className='note-icon';icon.innerHTML=ico('book');const label=document.createElement('div');label.style.minWidth='0';const name=document.createElement('span');name.className='note-name';name.textContent=n.name;const meta=document.createElement('small');meta.textContent=n.pages.length+' 페이지';label.append(name,meta);open.append(icon,label);open.onclick=()=>{finishActive();data.current=n.id;switchPage();save();dismiss()};const del=document.createElement('button');del.className='delete-note';del.innerHTML=ico('trash');del.title='노트 삭제';del.onclick=()=>{if(!confirm('“'+n.name+'” 노트를 삭제할까?'))return;finishActive();hist.delete(n.id);flushVisuals();data.notes=data.notes.filter(x=>x.id!==n.id);if(!data.notes.length)data.notes.push(newNote());if(data.current===n.id)data.current=data.notes[0].id;switchPage();save()};row.append(open,del);list.append(row)}}
+const removedNotes=[]
+function updateNoteUndo(){
+ const b=$('undoNoteDelete'),last=removedNotes.at(-1)
+ b.hidden=!last
+ b.textContent=last?'노트 삭제 취소 · '+last.n.name:''
+}
+function deleteNote(n){
+ const index=data.notes.indexOf(n)
+ if(index<0)return
+ finishActive();commitGroup()
+ const entry={n,index,selected:data.current===n.id,history:hist.get(n.id)}
+ hist.delete(n.id);flushVisuals();data.notes.splice(index,1)
+ if(!data.notes.length){
+ const blank=newNote();data.notes.push(blank);entry.blank=blank
+ }
+ if(entry.selected)data.current=data.notes[0].id
+ removedNotes.push(entry)
+ switchPage();save()
+ if(entry.blank)entry.stamp=entry.blank.updated
+ refreshNoteList();updateNoteUndo()
+}
+$('undoNoteDelete').onclick=()=>{
+ if(!removedNotes.length)return
+ finishActive();commitGroup()
+ const {n,index,selected,history,blank,stamp}=removedNotes.pop()
+ if(blank&&blank.updated===stamp&&blank.pages.length===1&&!blank.pages[0].background&&!blank.pages[0].strokes.length&&!hist.get(blank.id)?.undo.length){
+ data.notes=data.notes.filter(a=>a!==blank);hist.delete(blank.id)
+ }
+ data.notes.splice(index,0,n)
+ if(history)hist.set(n.id,history)
+ if(selected||!data.notes.some(v=>v.id===data.current))data.current=n.id
+ switchPage();save();refreshNoteList();updateNoteUndo()
+}
+function refreshNoteList(){const list=$('noteList');list.replaceChildren();for(const n of data.notes){const row=document.createElement('div');row.className='note-item'+(n.id===data.current?' active':'');const open=document.createElement('button');const icon=document.createElement('span');icon.className='note-icon';icon.innerHTML=ico('book');const label=document.createElement('div');label.style.minWidth='0';const name=document.createElement('span');name.className='note-name';name.textContent=n.name;const meta=document.createElement('small');meta.textContent=n.pages.length+' 페이지';label.append(name,meta);open.append(icon,label);open.onclick=()=>{finishActive();data.current=n.id;switchPage();save();dismiss()};const del=document.createElement('button');del.className='delete-note';del.innerHTML=ico('trash');del.title='노트 삭제';del.onclick=()=>deleteNote(n);row.append(open,del);list.append(row)}}
 function removeSheet(p){
  const n=note(),index=n.pages.indexOf(p)
  if(index<0)return
  const last=n.pages.length===1
- if(!confirm((index+1)+'페이지를 삭제할까?'+(last?' 마지막 장이라 빈 페이지가 남아.':'')))return
  finishActive();commitGroup()
  const cmd=snapshot(),selected=page(),scroll=$('pageList').scrollTop
  cmd.insertAt=index;cmd.spatial=true;remember(cmd,p)
@@ -1101,7 +1133,7 @@ async function pdfPages(file){
 }
 function validBackup(o){return o&&Array.isArray(o.notes)&&o.notes.length>0&&o.notes.every(n=>typeof n.name==='string'&&Array.isArray(n.pages)&&n.pages.length>0&&n.pages.every(p=>Number.isFinite(p.w)&&Number.isFinite(p.h)&&p.w>0&&p.h>0&&p.w<=4000&&p.h<=7000&&[p.imageHeight,p.sheetHeight].every(v=>v==null||Number.isFinite(v)&&v>0&&v<=p.h)&&Array.isArray(p.strokes)&&p.strokes.every(s=>PALETTE.includes(inkGroup(s.color))&&Number.isFinite(s.size)&&Array.isArray(s.points)&&s.points.every(q=>Number.isFinite(q.x)&&Number.isFinite(q.y)))&&(!p.background||typeof p.background==='string'&&p.background.startsWith('data:image/'))))}
 function normalizeBackup(o){for(let n of o.notes){n.id=uid();n.page=Math.min(n.pages.length-1,Math.max(0,Number(n.page)||0));for(let p of n.pages){p.id=uid();if(!['blank','grid','lined','dots'].includes(p.style))p.style='grid'}}o.current=o.notes[0].id;return o}
-document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));$('size').oninput=e=>{let v=+e.target.value;if(barrelShown||tool==='eraser')eraseSize=v;else if(tool==='marker')markerSize=v;else size=v;$('sizeValue').textContent=v;refreshTip()};$('allMode').onclick=()=>{eraseMode='all';syncEraser()};$('colorMode').onclick=()=>{eraseMode='color';syncEraser()};$('clearColor').onclick=()=>{finishActive();if(focusCell&&!cells.has(coord(focusCell.c,focusCell.r))){toast('빈 페이지야.');return}let matches=s=>eraseMode==='all'||eraseSet.has(inkGroup(s.color));let n=page().strokes.filter(matches).length;if(!n){toast('지울 필기가 없어.');return}if(confirm(`${n}개의 필기 획을 지울까? 실행 취소할 수 있어.`)){let before=snapshot();remember(before,page());eraseIndex=null;page().strokes=page().strokes.filter(s=>!matches(s));record(before);renderLater();$('eraserPanel').hidden=true}};
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));$('size').oninput=e=>{let v=+e.target.value;if(barrelShown||tool==='eraser')eraseSize=v;else if(tool==='marker')markerSize=v;else size=v;$('sizeValue').textContent=v;refreshTip()};$('allMode').onclick=()=>{eraseMode='all';syncEraser()};$('colorMode').onclick=()=>{eraseMode='color';syncEraser()};$('clearColor').onclick=()=>{finishActive();if(focusCell&&!cells.has(coord(focusCell.c,focusCell.r))){toast('빈 페이지야.');return}let matches=s=>eraseMode==='all'||eraseSet.has(inkGroup(s.color));let n=page().strokes.filter(matches).length;if(!n){toast('지울 필기가 없어.');return}let before=snapshot();remember(before,page());eraseIndex=null;page().strokes=page().strokes.filter(s=>!matches(s));record(before);renderLater();$('eraserPanel').hidden=true};
 $('undo').onclick=undo;$('redo').onclick=redo;$('inputMode').onclick=()=>{penOnly=!penOnly;setInput()};$('zoomFit').onclick=fitView;$('zoomIn').onclick=()=>zoomAt(scale*1.25);$('zoomOut').onclick=()=>zoomAt(scale/1.25);$('prev').onclick=()=>goPage(note().page-1);$('next').onclick=()=>goPage(note().page+1);
 $('title').oninput=e=>{note().name=e.target.value||'새 노트';document.title=note().name;refreshNoteList();save()};$('title').onblur=()=>{$('title').value=note().name};$('newNote').onclick=()=>{finishActive();let n=newNote('새 노트');data.notes.unshift(n);data.current=n.id;switchPage();save();dismiss()};$('addPage').onclick=()=>{finishActive();let p=newPage();p.style=page().background?'grid':page().style;note().pages.push(p);goPage(note().pages.length-1);dismiss()};$('deletePage').onclick=()=>removeSheet(page());$('paperType').onclick=()=>{if(page().background)return;let before=snapshot(),types=['blank','grid','lined','dots'];remember(before,page());page().style=types[(types.indexOf(page().style)+1)%types.length];record(before);renderLater();updatePaperButton()};
 $('showLibrary').onclick=()=>{let e=$('library');if(innerWidth<=800)e.classList.toggle('open');else e.classList.toggle('collapsed');requestAnimationFrame(fitView)};$('closeLibrary').onclick=()=>$('library').classList.remove('open');$('showPages').onclick=()=>{let e=$('pages');if(innerWidth<=800)e.classList.toggle('open');else e.classList.toggle('collapsed');requestAnimationFrame(fitView)};$('closePages').onclick=()=>$('pages').classList.remove('open');
@@ -1204,7 +1236,7 @@ function moveSheet(p,c,r){
  }
  p.col=c;p.row=r;n.page=n.pages.indexOf(p);layout();record(cmd)
 }
-$('backup').onclick=()=>{finishActive();download(new Blob([JSON.stringify(data)],{type:'application/json'}),'notes-backup.json');toast('백업 파일을 내려받았어.')};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());if(!validBackup(d))throw Error('invalid');if(!confirm('백업을 불러와 현재 노트를 교체할까?'))return;finishActive();data=normalizeBackup(d);penOnly=data.penOnly!==false;loadPens();hist.clear();flushVisuals();switchPage();setInput();save();toast('백업을 불러왔어.')}catch(err){toast('올바른 노트 백업 파일이 아니야.')}};
+$('backup').onclick=()=>{finishActive();download(new Blob([JSON.stringify(data)],{type:'application/json'}),'notes-backup.json');toast('백업 파일을 내려받았어.')};$('restore').onclick=()=>$('restoreFile').click();$('restoreFile').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{let d=JSON.parse(await f.text());if(!validBackup(d))throw Error('invalid');if(!confirm('백업을 불러와 현재 노트를 교체할까?'))return;finishActive();data=normalizeBackup(d);penOnly=data.penOnly!==false;loadPens();hist.clear();removedNotes.length=0;updateNoteUndo();flushVisuals();switchPage();setInput();save();toast('백업을 불러왔어.')}catch(err){toast('올바른 노트 백업 파일이 아니야.')}};
 $('export').onclick=()=>$('exportDialog').showModal();$('closeExport').onclick=()=>$('exportDialog').close();$('downloadPng').onclick=async()=>{finishActive();let c=await exportCanvas(page());c.toBlob(b=>b&&download(b,`${note().name}-${note().page+1}.png`));$('exportDialog').close()};$('printPdf').onclick=async()=>{finishActive();$('exportDialog').close();let area=$('printArea');area.replaceChildren();for(let p of note().pages){let c=await exportCanvas(p),im=new Image();im.src=c.toDataURL('image/png');area.append(im);await im.decode().catch(()=>{})}window.print()};window.addEventListener('afterprint',()=>$('printArea').replaceChildren());
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('widthBox').hidden=true;if(e.target.matches('input,textarea')||e.target.isContentEditable)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo()}else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo()}else if(!e.ctrlKey&&!e.metaKey){let map={p:'pen',h:'marker',e:'eraser',v:'hand'};if(map[e.key.toLowerCase()])selectTool(map[e.key.toLowerCase()]);if(e.key==='Escape')$('eraserPanel').hidden=true}});
 document.addEventListener('pointerdown',e=>{if(!$('eraserPanel').hidden&&!e.target.closest('#eraserPanel,[data-tool=eraser]'))$('eraserPanel').hidden=true});document.addEventListener('visibilitychange',()=>{if(document.hidden&&!loading){if(!active)commitGroup();clearTimeout(saveTimer);saveNow()}});
